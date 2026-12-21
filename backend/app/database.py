@@ -1,6 +1,11 @@
 from contextlib import contextmanager
 from typing import Iterator
+import os
+import certifi
 
+ssl_kwargs = {}
+if os.getenv("DB_SSL", "false").lower() in ("true", "1", "yes"):
+    ssl_kwargs["ssl"] = {"ca": certifi.where()}
 import pymysql
 from pymysql.connections import Connection
 from pymysql.cursors import DictCursor
