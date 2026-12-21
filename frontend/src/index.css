@@ -3,31 +3,203 @@
 @tailwind utilities;
 
 @layer base {
-  html,
-  body {
-    background-color: #F5F5F5;
-    color: #333333;
-    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
+  :root {
+    /* Light Mode — Clean Crisp Daylight */
+    --bg-canvas: #F6F8F4;
+    --bg-surface: #FFFFFF;
+    --bg-inset: #F6F8F4;
+    --bg-elevated: #EDF3E1;
+    --bg-hover: rgba(237, 243, 225, 0.72);
+    --bg-sticky-hover: #EBF2DF;
+    --bg-footer: #F1F5EC;
+
+    --text-primary: #0A0C09;
+    --text-secondary: #4A5247;
+    --text-muted: #6E776A;
+    --text-accent: #2D3F0E;
+
+    --border-subtle: #DCE3D3;
+    --border-accent: rgba(45, 63, 14, 0.32);
+
+    --table-head-bg: #EDF3E1;
+    --table-head-text: #0A0C09;
+    --table-head-sub: #4A5247;
+    --table-head-border: #DCE3D3;
+
+    --danger: #DC2626;
+    --danger-bg: rgba(220, 38, 38, 0.09);
+    --danger-border: rgba(220, 38, 38, 0.32);
+    --danger-text: #B91C1C;
+
+    --amber: #D97706;
+    --amber-soft-bg: rgba(245, 158, 11, 0.16);
+    --amber-border: rgba(217, 119, 6, 0.38);
+
+    --chart-grid: #DCE3D3;
+    --chart-axis: #4A5247;
+    --chart-cursor: rgba(237, 243, 225, 0.75);
+    --chart-ahp-topsis: #8CB31D;
+    --chart-topsis: #2D3F0E;
+    --chart-wp: #5E7D12;
+    --chart-saw: #8A9486;
+
+    --scrollbar-track: #F6F8F4;
+    --scrollbar-thumb: #C6D2B8;
+    --scrollbar-hover: #8CB31D;
   }
 
-  /* Custom light-modern scrollbar */
+  .dark {
+    /* Dark Mode (Default — Executive Dark) */
+    --bg-canvas: #0A0C09;
+    --bg-surface: #1B1F1A;
+    --bg-inset: #0A0C09;
+    --bg-elevated: #2D3F0E;
+    --bg-hover: rgba(45, 63, 14, 0.38);
+    --bg-sticky-hover: #222B16;
+    --bg-footer: #131712;
+
+    --text-primary: #FFFFFF;
+    --text-secondary: rgba(255, 255, 255, 0.70);
+    --text-muted: rgba(255, 255, 255, 0.48);
+    --text-accent: #8CB31D;
+
+    --border-subtle: rgba(255, 255, 255, 0.10);
+    --border-accent: rgba(140, 179, 29, 0.42);
+
+    --table-head-bg: #2D3F0E;
+    --table-head-text: #FFFFFF;
+    --table-head-sub: rgba(255, 255, 255, 0.70);
+    --table-head-border: rgba(255, 255, 255, 0.10);
+
+    --danger: #EF4444;
+    --danger-bg: rgba(239, 68, 68, 0.15);
+    --danger-border: rgba(239, 68, 68, 0.45);
+    --danger-text: #FCA5A5;
+
+    --amber: #F59E0B;
+    --amber-soft-bg: rgba(245, 158, 11, 0.18);
+    --amber-border: rgba(245, 158, 11, 0.40);
+
+    --chart-grid: rgba(255, 255, 255, 0.09);
+    --chart-axis: rgba(255, 255, 255, 0.72);
+    --chart-cursor: rgba(45, 63, 14, 0.35);
+    --chart-ahp-topsis: #8CB31D;
+    --chart-topsis: #FFFFFF;
+    --chart-wp: #A3E635;
+    --chart-saw: #788473;
+
+    --scrollbar-track: #0A0C09;
+    --scrollbar-thumb: #2D3F0E;
+    --scrollbar-hover: #8CB31D;
+  }
+
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
   }
 
   ::-webkit-scrollbar-track {
-    background: #F5F5F5;
+    background: var(--scrollbar-track);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #D9E3F0;
+    background: var(--scrollbar-thumb);
     border-radius: 9999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #4A90E2;
+    background: var(--scrollbar-hover);
+  }
+}
+
+@layer components {
+  .spk-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 1rem;
+    transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  .spk-inset-box {
+    background-color: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    transition: background-color 200ms ease, border-color 200ms ease;
+  }
+
+  .spk-input {
+    background-color: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    border-radius: 0.625rem;
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+
+  .spk-input:focus {
+    outline: none;
+    border-color: #8CB31D;
+    box-shadow: 0 0 0 3px rgba(140, 179, 29, 0.2);
+  }
+
+  .spk-btn-primary {
+    background-color: #8CB31D;
+    color: #0A0C09;
+    font-weight: 700;
+    border-radius: 0.625rem;
+    transition: filter 180ms ease, transform 150ms ease, opacity 180ms ease;
+  }
+
+  .spk-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+
+  .spk-btn-secondary {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-accent);
+    font-weight: 600;
+    border-radius: 0.625rem;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+
+  .spk-btn-secondary:hover:not(:disabled) {
+    border-color: #8CB31D;
+  }
+
+  .spk-badge-phase {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-accent);
+  }
+
+  .spk-skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--bg-inset) 25%,
+      var(--bg-elevated) 50%,
+      var(--bg-inset) 75%
+    );
+    background-size: 200% 100%;
+    animation: spkShimmer 1.5s infinite linear;
+    border-radius: 0.75rem;
+  }
+}
+
+@keyframes spkShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
   }
 }
 
@@ -36,11 +208,8 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .text-secondary {
-    color: rgba(51, 51, 51, 0.72);
-  }
-
-  .divider-subtle {
-    border-color: #E8E8E8;
+  .thin-scrollbar::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
   }
 }
