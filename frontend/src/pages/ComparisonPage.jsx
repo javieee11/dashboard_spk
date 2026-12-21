@@ -40,19 +40,19 @@ import ScoreCell from '../components/ScoreCell';
 const METHODS = ['SAW', 'WP', 'TOPSIS', 'AHP-TOPSIS'];
 
 const SERIES_COLORS = {
-  'AHP-TOPSIS': '#8CB31D',
-  TOPSIS: '#FFFFFF',
-  WP: '#A3E635',
-  SAW: '#6B7280',
+  'AHP-TOPSIS': '#4A90E2',
+  TOPSIS: '#2C3E50',
+  WP: '#50E3C2',
+  SAW: '#F39C12',
 };
 
 function CustomChartTooltip({ active, payload, label, chartMode }) {
   if (!active || !payload || payload.length === 0) return null;
   const rowName = payload[0]?.payload?.name ?? '';
   return (
-    <div className="rounded-lg bg-[#0A0C09] border border-[#2D3F0E] px-3.5 py-2.5 shadow-xl text-xs space-y-1.5">
-      <div className="font-semibold text-white">
-        <span className="font-mono text-[#8CB31D]">{label}</span>
+    <div className="rounded-lg bg-white border border-[#D9E3F0] px-3.5 py-2.5 shadow-xl text-xs space-y-1.5">
+      <div className="font-semibold text-[#2C3E50]">
+        <span className="font-mono text-[#2980B9]">{label}</span>
         {rowName ? ` · ${rowName}` : ''}
       </div>
       <div className="space-y-1">
@@ -61,14 +61,14 @@ function CustomChartTooltip({ active, payload, label, chartMode }) {
             key={entry.dataKey}
             className="flex items-center justify-between gap-4 tabular-nums"
           >
-            <span className="flex items-center gap-1.5 text-white/[0.85]">
+            <span className="flex items-center gap-1.5 text-[#333333]/85">
               <span
                 className="w-2.5 h-2.5 rounded-sm inline-block"
                 style={{ backgroundColor: entry.color }}
               />
               {entry.name}
             </span>
-            <span className="font-mono font-semibold text-white">
+            <span className="font-mono font-semibold text-[#2C3E50]">
               {chartMode === 'rank'
                 ? `#${entry.value}`
                 : Number(entry.value).toFixed(4)}
@@ -323,37 +323,37 @@ export default function ComparisonPage() {
 
   const getHeatmapStyle = (rho, isDiagonal) => {
     if (isDiagonal) {
-      return 'bg-[#8CB31D] text-[#0A0C09] font-bold';
+      return 'bg-[#4A90E2] text-white border-[#2980B9] font-bold';
     }
     const val = Number(rho ?? 0);
     if (val >= 0.95) {
-      return 'bg-[#2D3F0E] text-white border-[#8CB31D]/60 font-semibold';
+      return 'bg-[#50E3C2]/45 text-[#2C3E50] border-[#50E3C2] font-semibold';
     }
     if (val >= 0.85) {
-      return 'bg-[#2D3F0E]/65 text-white border-[#8CB31D]/30 font-medium';
+      return 'bg-[#D9E3F0] text-[#2C3E50] border-[#4A90E2]/35 font-medium';
     }
-    return 'bg-[#0A0C09] text-white/[0.85] border-white/[0.08]';
+    return 'bg-[#F5F5F5] text-[#333333] border-[#E8E8E8]';
   };
 
   const renderDeltaPill = (delta) => {
     const d = Number(delta || 0);
     if (d > 0) {
       return (
-        <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-[#8CB31D] text-[#0A0C09] font-bold text-xs tabular-nums">
+        <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-[#50E3C2] text-[#2C3E50] font-bold text-xs tabular-nums">
           <ArrowUpRight className="w-3 h-3 stroke-[2.5]" />+{d}
         </span>
       );
     }
     if (d < 0) {
       return (
-        <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-[#F59E0B]/20 text-[#F59E0B] border border-[#F59E0B]/40 font-semibold text-xs tabular-nums">
+        <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-[#FFC107]/25 text-[#F39C12] border border-[#F39C12]/40 font-semibold text-xs tabular-nums">
           <ArrowDownRight className="w-3 h-3" />
           {d}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-white/[0.05] text-white/[0.68] text-xs tabular-nums">
+      <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded bg-[#F5F5F5] text-[#333333]/70 border border-[#E8E8E8] text-xs tabular-nums">
         <Minus className="w-3 h-3" />0
       </span>
     );
@@ -364,14 +364,14 @@ export default function ComparisonPage() {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/30">
-            <GitCompareArrows className="w-3.5 h-3.5 text-[#8CB31D]" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/25">
+            <GitCompareArrows className="w-3.5 h-3.5 text-[#2980B9]" />
             Phase 3 — Choice · Komparasi, Sensitivitas & Rank Reversal
           </span>
-          <h1 className="mt-2 text-2xl font-bold text-white tracking-tight">
+          <h1 className="mt-2 text-2xl font-bold text-[#2C3E50] tracking-tight">
             Komparasi 4 Metode & Analisis Sensitivitas
           </h1>
-          <p className="mt-1 text-sm text-white/[0.68]">
+          <p className="mt-1 text-sm text-[#333333]/75">
             Evaluasi konsensus lintas metode (SAW, WP, TOPSIS, AHP-TOPSIS), korelasi Spearman, simulasi what-if bobot, dan uji Rank Reversal (IIA).
           </p>
         </div>
@@ -380,23 +380,23 @@ export default function ComparisonPage() {
           type="button"
           onClick={loadAll}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/40 hover:border-[#8CB31D] disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/30 hover:bg-[#4A90E2] hover:text-white disabled:opacity-60 transition-colors"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-[#8CB31D] ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Muat Ulang</span>
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 px-4 py-3 flex items-center justify-between gap-3 text-sm text-[#FCA5A5]">
+        <div className="rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/40 px-4 py-3 flex items-center justify-between gap-3 text-sm text-[#B91C1C]">
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
             <span>{error}</span>
           </div>
           <button
             type="button"
             onClick={loadAll}
-            className="px-3 py-1 rounded-md text-xs font-semibold bg-[#EF4444] text-[#0A0C09] hover:brightness-110"
+            className="px-3 py-1 rounded-md text-xs font-semibold bg-[#DC2626] text-white hover:brightness-110"
           >
             Coba Lagi
           </button>
@@ -404,9 +404,9 @@ export default function ComparisonPage() {
       )}
 
       {loading && !comparison ? (
-        <div className="rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] p-12 flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-7 h-7 animate-spin text-[#8CB31D]" />
-          <p className="text-sm text-white/[0.68]">Memuat matriks komparasi 4 metode dan korelasi Spearman...</p>
+        <div className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-12 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-7 h-7 animate-spin text-[#4A90E2]" />
+          <p className="text-sm text-[#333333]/75">Memuat matriks komparasi 4 metode dan korelasi Spearman...</p>
         </div>
       ) : (
         <>
@@ -414,23 +414,23 @@ export default function ComparisonPage() {
           {(consensusWinner || consensusLast) && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {consensusWinner && (
-                <div className="rounded-xl bg-[#1B1F1A] border border-[#8CB31D]/50 p-4 flex items-center justify-between gap-4">
+                <div className="rounded-xl bg-white border border-[#4A90E2]/45 shadow-sm p-4 flex items-center justify-between gap-4">
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-wider text-[#8CB31D]">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#2980B9]">
                       Konsensus Prioritas #1
                     </div>
                     <div className="mt-1 flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-[#8CB31D] text-[#0A0C09] font-bold text-xs font-mono">
+                      <span className="px-2 py-0.5 rounded bg-[#FFC107] text-[#2C3E50] font-bold text-xs font-mono">
                         {consensusWinner.code}
                       </span>
-                      <span className="text-base font-bold text-white">
+                      <span className="text-base font-bold text-[#2C3E50]">
                         {consensusWinner.name}
                       </span>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#2D3F0E] text-white text-xs font-semibold border border-[#8CB31D]/35 tabular-nums">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#8CB31D]" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#50E3C2]/35 text-[#2C3E50] text-xs font-semibold border border-[#50E3C2] tabular-nums">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#2C3E50]" />
                       {consensusWinner.agreement_count}/{consensusWinner.total_methods} Metode
                     </span>
                   </div>
@@ -438,22 +438,22 @@ export default function ComparisonPage() {
               )}
 
               {consensusLast && (
-                <div className="rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] p-4 flex items-center justify-between gap-4">
+                <div className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-4 flex items-center justify-between gap-4">
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-wider text-white/[0.68]">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#333333]/70">
                       Konsensus Peringkat Terakhir
                     </div>
                     <div className="mt-1 flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded bg-white/[0.08] text-white font-bold text-xs font-mono">
+                      <span className="px-2 py-0.5 rounded bg-[#FFC107]/25 text-[#F39C12] font-bold text-xs font-mono">
                         {consensusLast.code}
                       </span>
-                      <span className="text-base font-semibold text-white">
+                      <span className="text-base font-semibold text-[#2C3E50]">
                         {consensusLast.name}
                       </span>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-[#0A0C09] text-white/[0.68] text-xs font-semibold border border-white/[0.1] tabular-nums">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-[#F5F5F5] text-[#333333]/75 text-xs font-semibold border border-[#E8E8E8] tabular-nums">
                       {consensusLast.agreement_count}/{consensusLast.total_methods} Metode
                     </span>
                   </div>
@@ -463,16 +463,16 @@ export default function ComparisonPage() {
           )}
 
           {/* 1. 15x4 Unified Score & Rank Matrix */}
-          <section className="rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] overflow-hidden">
-            <div className="px-5 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+          <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E8E8E8] flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/30">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/25">
                   Matriks 15 × 4
                 </span>
-                <h2 className="mt-1.5 text-base font-semibold text-white">
+                <h2 className="mt-1.5 text-base font-semibold text-[#2C3E50]">
                   Tabel Komparasi Skor & Peringkat Lintas Metode
                 </h2>
-                <p className="mt-0.5 text-xs text-white/[0.68]">
+                <p className="mt-0.5 text-xs text-[#333333]/75">
                   Nilai skor Vi (4 desimal, tooltip 10 desimal) dan peringkat (#1–#15) pada SAW, WP, TOPSIS, dan AHP-TOPSIS.
                 </p>
               </div>
@@ -481,38 +481,38 @@ export default function ComparisonPage() {
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#2D3F0E] text-white">
-                    <th className="sticky left-0 z-20 bg-[#2D3F0E] px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-r border-white/[0.08] min-w-[200px]">
+                  <tr className="bg-[#2C3E50] text-white">
+                    <th className="sticky left-0 z-20 bg-[#2C3E50] px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-r border-white/10 min-w-[200px]">
                       Alternatif
                     </th>
                     {METHODS.map((m) => (
                       <th
                         key={m}
-                        className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08] whitespace-nowrap"
+                        className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10 whitespace-nowrap"
                       >
                         {m}
                       </th>
                     ))}
-                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08] whitespace-nowrap">
+                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10 whitespace-nowrap">
                       Spread
                     </th>
-                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08] whitespace-nowrap">
+                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10 whitespace-nowrap">
                       Rata-rata Rank
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.08]">
+                <tbody className="divide-y divide-[#E8E8E8]">
                   {rows.map((row) => (
                     <tr
                       key={row.code}
-                      className="group hover:bg-[#2D3F0E]/30 transition-colors"
+                      className="group hover:bg-[#D9E3F0]/35 transition-colors"
                     >
-                      <td className="sticky left-0 z-10 bg-[#1B1F1A] group-hover:bg-[#222B17] px-4 py-2.5 border-r border-white/[0.08] transition-colors">
+                      <td className="sticky left-0 z-10 bg-white group-hover:bg-[#EEF3F9] px-4 py-2.5 border-r border-[#E8E8E8] transition-colors">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-xs font-bold text-[#8CB31D] shrink-0">
+                          <span className="font-mono text-xs font-bold text-[#2980B9] shrink-0">
                             {row.code}
                           </span>
-                          <span className="text-xs text-white truncate max-w-[180px]" title={row.name}>
+                          <span className="text-xs text-[#2C3E50] font-medium truncate max-w-[180px]" title={row.name}>
                             {row.name}
                           </span>
                         </div>
@@ -535,10 +535,10 @@ export default function ComparisonPage() {
                               <span
                                 className={`inline-flex items-center justify-center min-w-[30px] px-1.5 py-0.5 rounded text-[11px] tabular-nums ${
                                   isRankOne
-                                    ? 'bg-[#8CB31D] text-[#0A0C09] font-bold'
+                                    ? 'bg-[#FFC107] text-[#2C3E50] font-bold'
                                     : cell?.rank <= 3
-                                    ? 'bg-[#2D3F0E] text-white font-semibold border border-[#8CB31D]/30'
-                                    : 'bg-white/[0.05] text-white/[0.68]'
+                                    ? 'bg-[#D9E3F0] text-[#2C3E50] font-semibold border border-[#4A90E2]/30'
+                                    : 'bg-[#F5F5F5] text-[#333333]/75 border border-[#E8E8E8]'
                                 }`}
                               >
                                 #{cell?.rank ?? '—'}
@@ -548,7 +548,7 @@ export default function ComparisonPage() {
                         );
                       })}
 
-                      <td className="px-4 py-2.5 text-right tabular-nums text-xs text-white/[0.68] whitespace-nowrap">
+                      <td className="px-4 py-2.5 text-right tabular-nums text-xs text-[#333333]/75 whitespace-nowrap">
                         {row.rank_spread}
                       </td>
                       <td className="px-4 py-2.5 text-right whitespace-nowrap">
@@ -564,15 +564,15 @@ export default function ComparisonPage() {
           {/* 2. 4x4 Spearman Heatmap + Recharts Score/Rank Chart */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
             {/* Spearman 4x4 Heatmap */}
-            <section className="xl:col-span-5 rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] overflow-hidden flex flex-col">
-              <div className="px-5 py-4 border-b border-white/[0.08]">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/30">
+            <section className="xl:col-span-5 rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden flex flex-col">
+              <div className="px-5 py-4 border-b border-[#E8E8E8]">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/25">
                   Spearman ρ (4 × 4)
                 </span>
-                <h2 className="mt-1.5 text-base font-semibold text-white">
+                <h2 className="mt-1.5 text-base font-semibold text-[#2C3E50]">
                   Heatmap Korelasi Peringkat Spearman
                 </h2>
-                <p className="mt-0.5 text-xs text-white/[0.68]">
+                <p className="mt-0.5 text-xs text-[#333333]/75">
                   Mengukur keselarasan urutan peringkat antar metode (1.0000 = identik sempurna).
                 </p>
               </div>
@@ -581,13 +581,13 @@ export default function ComparisonPage() {
                 <table className="w-full border-separate border-spacing-1.5 text-xs">
                   <thead>
                     <tr>
-                      <th className="px-2 py-2 text-left text-white/[0.68] font-medium">
+                      <th className="px-2 py-2 text-left text-[#333333]/70 font-medium">
                         Metode
                       </th>
                       {METHODS.map((m) => (
                         <th
                           key={m}
-                          className="px-2 py-2 text-center text-white font-semibold whitespace-nowrap"
+                          className="px-2 py-2 text-center text-[#2C3E50] font-semibold whitespace-nowrap"
                         >
                           {m}
                         </th>
@@ -597,7 +597,7 @@ export default function ComparisonPage() {
                   <tbody>
                     {METHODS.map((m1) => (
                       <tr key={m1}>
-                        <td className="px-2 py-2 font-semibold text-white whitespace-nowrap">
+                        <td className="px-2 py-2 font-semibold text-[#2C3E50] whitespace-nowrap">
                           {m1}
                         </td>
                         {METHODS.map((m2) => {
@@ -625,27 +625,27 @@ export default function ComparisonPage() {
             </section>
 
             {/* Recharts Score/Rank Toggle Chart */}
-            <section className="xl:col-span-7 rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] overflow-hidden flex flex-col">
-              <div className="px-5 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+            <section className="xl:col-span-7 rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden flex flex-col">
+              <div className="px-5 py-4 border-b border-[#E8E8E8] flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-base font-semibold text-white">
+                  <h2 className="text-base font-semibold text-[#2C3E50]">
                     Visualisasi Komparasi Lintas Metode
                   </h2>
-                  <p className="mt-0.5 text-xs text-white/[0.68]">
+                  <p className="mt-0.5 text-xs text-[#333333]/75">
                     {chartMode === 'score'
                       ? 'Perbandingan skor Vi (catatan: skala WP ternormalisasi terhadap ΣSi sehingga berada di kisaran 0.04–0.09).'
                       : 'Perbandingan peringkat (#1 di puncak sumbu Y) untuk menyetarakan skala seluruh 4 metode.'}
                   </p>
                 </div>
 
-                <div className="inline-flex rounded-lg bg-[#0A0C09] border border-[#2D3F0E] p-1">
+                <div className="inline-flex rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-1">
                   <button
                     type="button"
                     onClick={() => setChartMode('score')}
                     className={`px-3 py-1 rounded-md text-xs transition-colors ${
                       chartMode === 'score'
-                        ? 'bg-[#8CB31D] text-[#0A0C09] font-bold'
-                        : 'text-white/[0.68] hover:text-white font-medium'
+                        ? 'bg-[#4A90E2] text-white font-semibold shadow-sm'
+                        : 'text-[#333333]/75 hover:text-[#2C3E50] font-medium'
                     }`}
                   >
                     Skor (Vi)
@@ -655,8 +655,8 @@ export default function ComparisonPage() {
                     onClick={() => setChartMode('rank')}
                     className={`px-3 py-1 rounded-md text-xs transition-colors ${
                       chartMode === 'rank'
-                        ? 'bg-[#8CB31D] text-[#0A0C09] font-bold'
-                        : 'text-white/[0.68] hover:text-white font-medium'
+                        ? 'bg-[#4A90E2] text-white font-semibold shadow-sm'
+                        : 'text-[#333333]/75 hover:text-[#2C3E50] font-medium'
                     }`}
                   >
                     Peringkat (Rank)
@@ -673,22 +673,22 @@ export default function ComparisonPage() {
                     >
                       <CartesianGrid
                         strokeDasharray="3 3"
-                        stroke="rgba(255,255,255,0.08)"
+                        stroke="#E8E8E8"
                       />
                       <XAxis
                         dataKey="code"
-                        stroke="rgba(255,255,255,0.68)"
-                        tick={{ fill: 'rgba(255,255,255,0.8)', fontSize: 11 }}
+                        stroke="#E8E8E8"
+                        tick={{ fill: '#333333', fontSize: 11 }}
                       />
                       <YAxis
-                        stroke="rgba(255,255,255,0.68)"
-                        tick={{ fill: 'rgba(255,255,255,0.8)', fontSize: 11 }}
+                        stroke="#E8E8E8"
+                        tick={{ fill: '#333333', fontSize: 11 }}
                       />
                       <Tooltip
                         content={<CustomChartTooltip chartMode="score" />}
-                        cursor={{ fill: 'rgba(45, 63, 14, 0.35)' }}
+                        cursor={{ fill: 'rgba(217, 227, 240, 0.45)' }}
                       />
-                      <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                      <Legend wrapperStyle={{ fontSize: '12px', color: '#2C3E50', paddingTop: '8px' }} />
                       <Bar dataKey="AHP-TOPSIS" fill={SERIES_COLORS['AHP-TOPSIS']} radius={[3, 3, 0, 0]} />
                       <Bar dataKey="TOPSIS" fill={SERIES_COLORS.TOPSIS} radius={[3, 3, 0, 0]} />
                       <Bar dataKey="WP" fill={SERIES_COLORS.WP} radius={[3, 3, 0, 0]} />
@@ -701,22 +701,22 @@ export default function ComparisonPage() {
                     >
                       <CartesianGrid
                         strokeDasharray="3 3"
-                        stroke="rgba(255,255,255,0.08)"
+                        stroke="#E8E8E8"
                       />
                       <XAxis
                         dataKey="code"
-                        stroke="rgba(255,255,255,0.68)"
-                        tick={{ fill: 'rgba(255,255,255,0.8)', fontSize: 11 }}
+                        stroke="#E8E8E8"
+                        tick={{ fill: '#333333', fontSize: 11 }}
                       />
                       <YAxis
                         reversed
                         domain={[1, Math.max(15, rows.length)]}
                         allowDecimals={false}
-                        stroke="rgba(255,255,255,0.68)"
-                        tick={{ fill: 'rgba(255,255,255,0.8)', fontSize: 11 }}
+                        stroke="#E8E8E8"
+                        tick={{ fill: '#333333', fontSize: 11 }}
                       />
                       <Tooltip content={<CustomChartTooltip chartMode="rank" />} />
-                      <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+                      <Legend wrapperStyle={{ fontSize: '12px', color: '#2C3E50', paddingTop: '8px' }} />
                       <Line
                         type="monotone"
                         dataKey="AHP-TOPSIS"
@@ -753,17 +753,17 @@ export default function ComparisonPage() {
           </div>
 
           {/* 3. Interactive Sensitivity Simulator */}
-          <section className="rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] overflow-hidden">
-            <div className="px-5 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+          <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E8E8E8] flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/30">
-                  <Sliders className="w-3.5 h-3.5 text-[#8CB31D]" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/25">
+                  <Sliders className="w-3.5 h-3.5 text-[#2980B9]" />
                   Simulasi Sensitivitas (What-If)
                 </span>
-                <h2 className="mt-1.5 text-base font-semibold text-white">
+                <h2 className="mt-1.5 text-base font-semibold text-[#2C3E50]">
                   Simulator Perubahan Bobot Kriteria
                 </h2>
-                <p className="mt-0.5 text-xs text-white/[0.68]">
+                <p className="mt-0.5 text-xs text-[#333333]/75">
                   Pilih skenario preset atau geser slider bobot; sistem otomatis menormalisasi proporsional jika total ≠ 100%.
                 </p>
               </div>
@@ -772,7 +772,7 @@ export default function ComparisonPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <label
                   htmlFor="sim-method-select"
-                  className="text-xs text-white/[0.68] font-medium"
+                  className="text-xs text-[#333333]/75 font-medium"
                 >
                   Metode Target:
                 </label>
@@ -780,7 +780,7 @@ export default function ComparisonPage() {
                   id="sim-method-select"
                   value={simMethod}
                   onChange={(e) => handleSimMethodChange(e.target.value)}
-                  className="rounded-lg bg-[#0A0C09] border border-[#2D3F0E] px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-[#8CB31D]"
+                  className="rounded-lg bg-white border border-[#E8E8E8] px-3 py-1.5 text-xs font-semibold text-[#2C3E50] focus:outline-none focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20"
                 >
                   <option value="AHP-TOPSIS">AHP-TOPSIS</option>
                   <option value="TOPSIS">TOPSIS</option>
@@ -804,8 +804,8 @@ export default function ComparisonPage() {
                       title={scen.description}
                       className={`px-3 py-1.5 rounded-lg text-xs transition-all ${
                         isSelected
-                          ? 'bg-[#8CB31D] text-[#0A0C09] font-bold shadow-sm'
-                          : 'bg-[#2D3F0E] text-white border border-[#8CB31D]/35 hover:border-[#8CB31D] font-semibold'
+                          ? 'bg-[#4A90E2] text-white font-semibold shadow-sm'
+                          : 'bg-[#D9E3F0]/60 text-[#2C3E50] border border-[#4A90E2]/30 hover:bg-[#4A90E2] hover:text-white font-medium'
                       }`}
                     >
                       {scen.name}
@@ -816,9 +816,9 @@ export default function ComparisonPage() {
                   type="button"
                   onClick={handleResetBaselineWeights}
                   disabled={simLoading}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0A0C09] text-white/[0.85] border border-white/[0.15] hover:border-[#8CB31D] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F5F5F5] text-[#2C3E50] border border-[#E8E8E8] hover:border-[#4A90E2] transition-colors"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#8CB31D]" />
+                  <RotateCcw className="w-3.5 h-3.5 text-[#2980B9]" />
                   <span>Bobot Baseline ({simMethod === 'AHP-TOPSIS' ? 'AHP' : 'Manual'})</span>
                 </button>
               </div>
@@ -832,31 +832,31 @@ export default function ComparisonPage() {
                   return (
                     <div
                       key={c.id ?? c.code}
-                      className="rounded-lg bg-[#0A0C09] border border-white/[0.08] p-3.5 space-y-2.5"
+                      className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3.5 space-y-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-bold text-[#8CB31D]">
+                            <span className="font-mono text-xs font-bold text-[#2980B9]">
                               {c.code}
                             </span>
                             <span
                               className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
                                 c.type === 'benefit'
-                                  ? 'bg-[#8CB31D] text-[#0A0C09]'
-                                  : 'bg-[#F59E0B] text-[#0A0C09]'
+                                  ? 'bg-[#50E3C2] text-[#2C3E50]'
+                                  : 'bg-[#FFC107] text-[#2C3E50]'
                               }`}
                             >
                               {c.type === 'benefit' ? 'Benefit' : 'Cost'}
                             </span>
                           </div>
-                          <div className="mt-0.5 text-xs text-white truncate" title={c.name}>
+                          <div className="mt-0.5 text-xs text-[#2C3E50] font-medium truncate" title={c.name}>
                             {c.name}
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <div className="text-[11px] text-white/[0.68]">Normalisasi</div>
-                          <div className="font-mono text-xs font-bold text-[#8CB31D] tabular-nums">
+                          <div className="text-[11px] text-[#333333]/65">Normalisasi</div>
+                          <div className="font-mono text-xs font-bold text-[#2980B9] tabular-nums">
                             {normPct.toFixed(2)}%
                           </div>
                         </div>
@@ -871,7 +871,7 @@ export default function ComparisonPage() {
                           aria-label={`Slider bobot ${c.code}`}
                           value={Math.min(1, Math.max(0, rawW))}
                           onChange={(e) => handleWeightChange(c.code, e.target.value)}
-                          className="w-full accent-[#8CB31D] cursor-pointer"
+                          className="w-full accent-[#4A90E2] cursor-pointer"
                         />
                         <input
                           type="number"
@@ -880,7 +880,7 @@ export default function ComparisonPage() {
                           aria-label={`Input bobot ${c.code}`}
                           value={Number.isFinite(rawW) ? rawW : 0}
                           onChange={(e) => handleWeightChange(c.code, e.target.value)}
-                          className="w-20 rounded-md bg-[#1B1F1A] border border-[#2D3F0E] px-2 py-1 text-right font-mono text-xs text-white tabular-nums focus:outline-none focus:border-[#8CB31D]"
+                          className="w-20 rounded-md bg-white border border-[#E8E8E8] px-2 py-1 text-right font-mono text-xs text-[#2C3E50] tabular-nums focus:outline-none focus:border-[#4A90E2]"
                         />
                       </div>
                     </div>
@@ -891,14 +891,14 @@ export default function ComparisonPage() {
               {/* Action Bar & Live Sum */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <div className="flex flex-wrap items-center gap-3 text-xs">
-                  <span className="text-white/[0.68] tabular-nums">
+                  <span className="text-[#333333]/75 tabular-nums">
                     Total Input Mentah:{' '}
-                    <span className="font-mono font-semibold text-white">
+                    <span className="font-mono font-semibold text-[#2C3E50]">
                       {(simTotalWeight * 100).toFixed(2)}%
                     </span>
                   </span>
                   {Math.abs(simTotalWeight - 1) > 1e-6 && simTotalWeight > 0 && (
-                    <span className="px-2 py-0.5 rounded bg-[#F59E0B]/20 text-[#F59E0B] border border-[#F59E0B]/40 font-medium">
+                    <span className="px-2 py-0.5 rounded bg-[#FFC107]/25 text-[#F39C12] border border-[#F39C12]/40 font-medium">
                       Akan dinormalisasi proporsional ke 100.00%
                     </span>
                   )}
@@ -914,7 +914,7 @@ export default function ComparisonPage() {
                     executeSensitivity(simWeights, simMethod);
                   }}
                   disabled={simLoading}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-[#8CB31D] text-[#0A0C09] hover:brightness-110 disabled:opacity-60 transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-[#4A90E2] text-white hover:bg-[#2980B9] disabled:opacity-60 transition-colors shadow-sm"
                 >
                   {simLoading ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -926,29 +926,29 @@ export default function ComparisonPage() {
               </div>
 
               {simError && (
-                <div className="rounded-lg bg-[#EF4444]/15 border border-[#EF4444]/40 px-3.5 py-2.5 text-xs text-[#FCA5A5] flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
+                <div className="rounded-lg bg-[#DC2626]/10 border border-[#DC2626]/40 px-3.5 py-2.5 text-xs text-[#B91C1C] flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
                   <span>{simError}</span>
                 </div>
               )}
 
               {/* Sensitivity Result Output */}
               {simResult && (
-                <div className="space-y-4 pt-2 border-t border-white/[0.08]">
+                <div className="space-y-4 pt-3 border-t border-[#E8E8E8]">
                   {simResult.most_stable_method && (
-                    <div className="rounded-xl bg-[#2D3F0E]/55 border border-[#8CB31D]/50 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="rounded-xl bg-[#D9E3F0]/55 border border-[#4A90E2]/40 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-xs font-semibold uppercase tracking-wider text-white/[0.85]">
+                          <span className="text-xs font-semibold uppercase tracking-wider text-[#2C3E50]">
                             Metode Paling Stabil pada Skenario Aktif:
                           </span>
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#8CB31D] text-[#0A0C09] text-xs font-bold">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#50E3C2] text-[#2C3E50] text-xs font-bold">
                             <ShieldCheck className="w-3.5 h-3.5 stroke-[2.4]" />
                             {simResult.most_stable_method}
                           </span>
                         </div>
                         {simResult.stability_conclusion && (
-                          <p className="text-xs text-white/[0.85] leading-relaxed">
+                          <p className="text-xs text-[#333333]/85 leading-relaxed">
                             {simResult.stability_conclusion}
                           </p>
                         )}
@@ -957,43 +957,43 @@ export default function ComparisonPage() {
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="rounded-lg bg-[#0A0C09] border border-white/[0.08] p-3.5">
-                      <div className="text-[11px] text-white/[0.68]">
+                    <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3.5">
+                      <div className="text-[11px] text-[#333333]/70">
                         Alternatif Berubah Rank ({simResult.method})
                       </div>
-                      <div className="mt-1 text-xl font-bold text-white tabular-nums">
+                      <div className="mt-1 text-xl font-bold text-[#2C3E50] tabular-nums">
                         {simResult.changed_count} / {simResult.total_alternatives}
                       </div>
                     </div>
 
-                    <div className="rounded-lg bg-[#0A0C09] border border-white/[0.08] p-3.5">
-                      <div className="text-[11px] text-white/[0.68]">
+                    <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3.5">
+                      <div className="text-[11px] text-[#333333]/70">
                         Korelasi Spearman (ρ)
                       </div>
-                      <div className="mt-1 text-xl font-bold text-[#8CB31D] tabular-nums">
+                      <div className="mt-1 text-xl font-bold text-[#2980B9] tabular-nums">
                         <ScoreCell value={simResult.spearman_rho} decimals={4} highlight />
                       </div>
                     </div>
 
-                    <div className="rounded-lg bg-[#0A0C09] border border-white/[0.08] p-3.5">
-                      <div className="text-[11px] text-white/[0.68]">
+                    <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3.5">
+                      <div className="text-[11px] text-[#333333]/70">
                         Stabilitas Pemenang #1
                       </div>
                       <div className="mt-1.5 flex items-center gap-2">
                         {simResult.winner_changed ? (
-                          <span className="px-2 py-0.5 rounded bg-[#F59E0B] text-[#0A0C09] font-bold text-xs">
+                          <span className="px-2 py-0.5 rounded bg-[#FFC107] text-[#2C3E50] font-bold text-xs">
                             Berubah: {simResult.baseline_winner} → {simResult.new_winner}
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded bg-[#8CB31D] text-[#0A0C09] font-bold text-xs">
+                          <span className="px-2 py-0.5 rounded bg-[#50E3C2] text-[#2C3E50] font-bold text-xs">
                             Tetap {simResult.new_winner}
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div className="rounded-lg bg-[#0A0C09] border border-white/[0.08] p-3.5">
-                      <div className="text-[11px] text-white/[0.68]">
+                    <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3.5">
+                      <div className="text-[11px] text-[#333333]/70">
                         Ringkasan 4 Metode (Berubah · ρ)
                       </div>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -1005,8 +1005,8 @@ export default function ComparisonPage() {
                               key={m}
                               className={`px-2 py-0.5 rounded text-[10px] tabular-nums ${
                                 isMostStable
-                                  ? 'bg-[#8CB31D] text-[#0A0C09] font-bold'
-                                  : 'bg-[#1B1F1A] border border-[#2D3F0E] text-white'
+                                  ? 'bg-[#4A90E2] text-white font-bold'
+                                  : 'bg-white border border-[#E8E8E8] text-[#2C3E50]'
                               }`}
                             >
                               {m}: {ms?.changed_count ?? 0} (ρ=
@@ -1022,53 +1022,53 @@ export default function ComparisonPage() {
                   </div>
 
                   {/* Sensitivity Delta Table */}
-                  <div className="rounded-xl border border-[#2D3F0E] overflow-hidden">
+                  <div className="rounded-xl border border-[#E8E8E8] overflow-hidden">
                     <div className="overflow-x-auto">
                       <table className="w-full border-collapse text-sm">
                         <thead>
-                          <tr className="bg-[#2D3F0E] text-white">
-                            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                          <tr className="bg-[#2C3E50] text-white">
+                            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                               Kode
                             </th>
-                            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08] min-w-[180px]">
+                            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10 min-w-[180px]">
                               Alternatif
                             </th>
-                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                               Rank Awal
                             </th>
-                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                               Rank Simulasi
                             </th>
-                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                               Delta Rank
                             </th>
-                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                               Skor Awal
                             </th>
-                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                               Skor Baru
                             </th>
-                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                               Delta Skor
                             </th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-white/[0.08]">
+                        <tbody className="divide-y divide-[#E8E8E8]">
                           {(simResult.rows ?? []).map((r) => (
                             <tr
                               key={r.code}
-                              className="hover:bg-[#2D3F0E]/25 transition-colors"
+                              className="hover:bg-[#D9E3F0]/30 transition-colors"
                             >
-                              <td className="px-4 py-2 font-mono text-xs font-bold text-[#8CB31D] whitespace-nowrap">
+                              <td className="px-4 py-2 font-mono text-xs font-bold text-[#2980B9] whitespace-nowrap">
                                 {r.code}
                               </td>
-                              <td className="px-4 py-2 text-xs text-white font-medium">
+                              <td className="px-4 py-2 text-xs text-[#2C3E50] font-medium">
                                 {r.name}
                               </td>
-                              <td className="px-4 py-2 text-right tabular-nums text-xs text-white/[0.68]">
+                              <td className="px-4 py-2 text-right tabular-nums text-xs text-[#333333]/75">
                                 #{r.baseline_rank}
                               </td>
-                              <td className="px-4 py-2 text-right tabular-nums text-xs font-semibold text-white">
+                              <td className="px-4 py-2 text-right tabular-nums text-xs font-semibold text-[#2C3E50]">
                                 #{r.new_rank}
                               </td>
                               <td className="px-4 py-2 text-right whitespace-nowrap">
@@ -1103,17 +1103,17 @@ export default function ComparisonPage() {
           </section>
 
           {/* 4. Rank Reversal Analyzer */}
-          <section className="rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] overflow-hidden">
-            <div className="px-5 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+          <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E8E8E8] flex flex-wrap items-center justify-between gap-3">
               <div>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/30">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#8CB31D]" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/25">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#2980B9]" />
                   Uji Rank Reversal (Independence of Irrelevant Alternatives)
                 </span>
-                <h2 className="mt-1.5 text-base font-semibold text-white">
+                <h2 className="mt-1.5 text-base font-semibold text-[#2C3E50]">
                   Analyzer Rank Reversal (Pengecualian Alternatif)
                 </h2>
-                <p className="mt-0.5 text-xs text-white/[0.68]">
+                <p className="mt-0.5 text-xs text-[#333333]/75">
                   Mengeluarkan 1 alternatif (default A05) dan membandingkan ulang peringkat 14 alternatif tersisa pada seluruh 4 metode.
                 </p>
               </div>
@@ -1121,7 +1121,7 @@ export default function ComparisonPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <label
                   htmlFor="rr-exclude-select"
-                  className="text-xs text-white/[0.68] font-medium"
+                  className="text-xs text-[#333333]/75 font-medium"
                 >
                   Kecualikan Alternatif:
                 </label>
@@ -1130,7 +1130,7 @@ export default function ComparisonPage() {
                   value={excludedCode}
                   onChange={(e) => handleExcludedCodeChange(e.target.value)}
                   disabled={rrLoading}
-                  className="rounded-lg bg-[#0A0C09] border border-[#2D3F0E] px-3 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-[#8CB31D]"
+                  className="rounded-lg bg-white border border-[#E8E8E8] px-3 py-1.5 text-xs font-semibold text-[#2C3E50] focus:outline-none focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20"
                 >
                   {rows.map((r) => (
                     <option key={r.code} value={r.code}>
@@ -1142,7 +1142,7 @@ export default function ComparisonPage() {
                   type="button"
                   onClick={() => executeRankReversal(excludedCode)}
                   disabled={rrLoading}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-[#8CB31D] text-[#0A0C09] hover:brightness-110 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#4A90E2] text-white hover:bg-[#2980B9] disabled:opacity-60 shadow-sm"
                 >
                   {rrLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>Uji</span>
@@ -1152,8 +1152,8 @@ export default function ComparisonPage() {
 
             <div className="p-5 space-y-5">
               {rrError && (
-                <div className="rounded-lg bg-[#EF4444]/15 border border-[#EF4444]/40 px-3.5 py-2.5 text-xs text-[#FCA5A5] flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
+                <div className="rounded-lg bg-[#DC2626]/10 border border-[#DC2626]/40 px-3.5 py-2.5 text-xs text-[#B91C1C] flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
                   <span>{rrError}</span>
                 </div>
               )}
@@ -1177,33 +1177,33 @@ export default function ComparisonPage() {
                           onClick={() => setRrActiveMethod(mName)}
                           className={`text-left rounded-xl p-4 border transition-all ${
                             isSelected
-                              ? 'bg-[#2D3F0E]/60 border-[#8CB31D]'
-                              : 'bg-[#0A0C09] border-white/[0.08] hover:border-[#2D3F0E]'
+                              ? 'bg-[#D9E3F0]/60 border-[#4A90E2] shadow-sm'
+                              : 'bg-[#F5F5F5] border-[#E8E8E8] hover:border-[#4A90E2]/50'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-white">{mName}</span>
+                            <span className="text-xs font-bold text-[#2C3E50]">{mName}</span>
                             {isZeroChange ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#8CB31D] text-[#0A0C09] font-bold text-[10px]">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#50E3C2] text-[#2C3E50] font-bold text-[10px]">
                                 <ShieldCheck className="w-3 h-3" />
                                 Bebas Reversal
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F59E0B]/20 text-[#F59E0B] border border-[#F59E0B]/40 font-semibold text-[10px]">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFC107]/30 text-[#F39C12] border border-[#F39C12]/40 font-semibold text-[10px]">
                                 <ShieldAlert className="w-3 h-3" />
                                 Terjadi Reversal
                               </span>
                             )}
                           </div>
 
-                          <div className="mt-2.5 text-2xl font-bold text-white tabular-nums">
+                          <div className="mt-2.5 text-2xl font-bold text-[#2C3E50] tabular-nums">
                             {changes}/{totalRem}{' '}
-                            <span className="text-xs font-normal text-white/[0.68]">
+                            <span className="text-xs font-normal text-[#333333]/70">
                               berubah
                             </span>
                           </div>
 
-                          <div className="mt-1 text-xs text-white/[0.68] tabular-nums">
+                          <div className="mt-1 text-xs text-[#333333]/75 tabular-nums">
                             Spearman ρ ={' '}
                             <ScoreCell
                               value={rho}
@@ -1218,16 +1218,16 @@ export default function ComparisonPage() {
 
                   {/* Detail Table for Selected Method */}
                   {rrResult.methods?.[rrActiveMethod] && (
-                    <div className="rounded-xl border border-[#2D3F0E] overflow-hidden">
-                      <div className="px-4 py-3 bg-[#0A0C09] border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-white">
+                    <div className="rounded-xl border border-[#E8E8E8] overflow-hidden">
+                      <div className="px-4 py-3 bg-[#F5F5F5] border-b border-[#E8E8E8] flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#2C3E50]">
                           Detail Peringkat {rrActiveMethod} tanpa{' '}
-                          <span className="font-mono text-[#8CB31D]">
+                          <span className="font-mono text-[#2980B9]">
                             {rrResult.excluded_code}
                           </span>{' '}
                           ({rrResult.excluded_name})
                         </span>
-                        <span className="text-xs text-white/[0.68] tabular-nums">
+                        <span className="text-xs text-[#333333]/75 tabular-nums">
                           {rrResult.methods[rrActiveMethod].rank_changes} dari{' '}
                           {rrResult.methods[rrActiveMethod].total_remaining} alternatif berubah peringkat
                         </span>
@@ -1236,53 +1236,53 @@ export default function ComparisonPage() {
                       <div className="overflow-x-auto">
                         <table className="w-full border-collapse text-sm">
                           <thead>
-                            <tr className="bg-[#2D3F0E] text-white">
-                              <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                            <tr className="bg-[#2C3E50] text-white">
+                              <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                                 Kode
                               </th>
-                              <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08] min-w-[180px]">
+                              <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10 min-w-[180px]">
                                 Alternatif
                               </th>
-                              <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                              <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                                 Rank Asal (15)
                               </th>
-                              <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                              <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                                 Sub-Rank Baseline (14)
                               </th>
-                              <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                              <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                                 Rank Baru (14)
                               </th>
-                              <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                              <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                                 Delta
                               </th>
-                              <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                              <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                                 Skor Baru
                               </th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-white/[0.08]">
+                          <tbody className="divide-y divide-[#E8E8E8]">
                             {(rrResult.methods[rrActiveMethod].rows ?? []).map((r) => (
                               <tr
                                 key={r.code}
                                 className={`transition-colors ${
                                   r.changed
-                                    ? 'bg-[#F59E0B]/[0.06] hover:bg-[#2D3F0E]/30'
-                                    : 'hover:bg-[#2D3F0E]/20'
+                                    ? 'bg-[#FFC107]/15 hover:bg-[#FFC107]/25'
+                                    : 'hover:bg-[#D9E3F0]/25'
                                 }`}
                               >
-                                <td className="px-4 py-2 font-mono text-xs font-bold text-[#8CB31D] whitespace-nowrap">
+                                <td className="px-4 py-2 font-mono text-xs font-bold text-[#2980B9] whitespace-nowrap">
                                   {r.code}
                                 </td>
-                                <td className="px-4 py-2 text-xs text-white font-medium">
+                                <td className="px-4 py-2 text-xs text-[#2C3E50] font-medium">
                                   {r.name}
                                 </td>
-                                <td className="px-4 py-2 text-right tabular-nums text-xs text-white/[0.68]">
+                                <td className="px-4 py-2 text-right tabular-nums text-xs text-[#333333]/75">
                                   #{r.original_rank}
                                 </td>
-                                <td className="px-4 py-2 text-right tabular-nums text-xs text-white/[0.68]">
+                                <td className="px-4 py-2 text-right tabular-nums text-xs text-[#333333]/75">
                                   #{r.baseline_sub_rank}
                                 </td>
-                                <td className="px-4 py-2 text-right tabular-nums text-xs font-semibold text-white">
+                                <td className="px-4 py-2 text-right tabular-nums text-xs font-semibold text-[#2C3E50]">
                                   #{r.new_rank}
                                 </td>
                                 <td className="px-4 py-2 text-right whitespace-nowrap">

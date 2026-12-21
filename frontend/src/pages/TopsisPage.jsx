@@ -198,14 +198,14 @@ export default function TopsisPage() {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/30">
-            <Target className="w-3.5 h-3.5 text-[#8CB31D]" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/25">
+            <Target className="w-3.5 h-3.5 text-[#2980B9]" />
             Phase 2 — Design · TOPSIS (Bobot Manual)
           </span>
-          <h1 className="mt-2 text-2xl font-bold text-white tracking-tight">
+          <h1 className="mt-2 text-2xl font-bold text-[#2C3E50] tracking-tight">
             Metode TOPSIS (Bobot Manual)
           </h1>
-          <p className="mt-1 text-sm text-white/[0.68]">
+          <p className="mt-1 text-sm text-[#333333]/75">
             Technique for Order Preference by Similarity to Ideal Solution berbasis jarak Euclidean ke solusi ideal positif (A+) dan negatif (A-).
           </p>
         </div>
@@ -214,23 +214,23 @@ export default function TopsisPage() {
           type="button"
           onClick={loadTopsis}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/40 hover:border-[#8CB31D] disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/30 hover:bg-[#4A90E2] hover:text-white disabled:opacity-60 transition-colors"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-[#8CB31D] ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Muat Ulang</span>
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 px-4 py-3 flex items-center justify-between gap-3 text-sm text-[#FCA5A5]">
+        <div className="rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/40 px-4 py-3 flex items-center justify-between gap-3 text-sm text-[#B91C1C]">
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
             <span>{error}</span>
           </div>
           <button
             type="button"
             onClick={loadTopsis}
-            className="px-3 py-1 rounded-md text-xs font-semibold bg-[#EF4444] text-[#0A0C09] hover:brightness-110"
+            className="px-3 py-1 rounded-md text-xs font-semibold bg-[#DC2626] text-white hover:brightness-110"
           >
             Coba Lagi
           </button>
@@ -238,33 +238,33 @@ export default function TopsisPage() {
       )}
 
       {loading && !data ? (
-        <div className="rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] p-12 flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-7 h-7 animate-spin text-[#8CB31D]" />
-          <p className="text-sm text-white/[0.68]">Menghitung normalisasi Euclidean, A+/A-, dan kedekatan relatif TOPSIS...</p>
+        <div className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-12 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-7 h-7 animate-spin text-[#4A90E2]" />
+          <p className="text-sm text-[#333333]/75">Menghitung normalisasi Euclidean, A+/A-, dan kedekatan relatif TOPSIS...</p>
         </div>
       ) : (
         <>
           {/* Manual Weight Notice Banner */}
-          <section className="rounded-xl bg-[#1B1F1A] border border-[#8CB31D]/40 p-4 sm:p-5 flex flex-col gap-3">
+          <section className="rounded-xl bg-white border border-[#4A90E2]/40 shadow-sm p-4 sm:p-5 flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-start gap-3">
-                <div className="p-2 rounded-lg bg-[#2D3F0E] text-[#8CB31D] shrink-0">
+                <div className="p-2 rounded-lg bg-[#D9E3F0] text-[#2980B9] shrink-0">
                   <SlidersHorizontal className="w-4 h-4" />
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-white">
+                  <h2 className="text-sm font-semibold text-[#2C3E50]">
                     Menggunakan Bobot Manual (Phase 1 — Kriteria & Bobot)
                   </h2>
-                  <p className="mt-0.5 text-xs text-white/[0.68]">
-                    Halaman ini memakai bobot subjektif/manual (<code className="text-white">manual_weight</code>). Untuk perbandingan dengan bobot eigenvector AHP, lihat halaman{' '}
-                    <Link to="/ahp-topsis" className="text-[#8CB31D] font-semibold underline-offset-2 hover:underline">
+                  <p className="mt-0.5 text-xs text-[#333333]/75">
+                    Halaman ini memakai bobot subjektif/manual (<code className="text-[#2C3E50] font-semibold">manual_weight</code>). Untuk perbandingan dengan bobot eigenvector AHP, lihat halaman{' '}
+                    <Link to="/ahp-topsis" className="text-[#2980B9] font-semibold underline-offset-2 hover:underline">
                       Metode AHP-TOPSIS
                     </Link>
                     .
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-md bg-[#2D3F0E] text-white text-xs font-semibold border border-[#8CB31D]/35 tabular-nums">
+              <span className="px-2.5 py-1 rounded-md bg-[#D9E3F0] text-[#2C3E50] text-xs font-semibold border border-[#4A90E2]/30 tabular-nums">
                 Σ Bobot ={' '}
                 {(weightsUsed.reduce((a, b) => a + Number(b || 0), 0) * 100).toFixed(2)}%
               </span>
@@ -274,10 +274,10 @@ export default function TopsisPage() {
               {criteria.map((c, idx) => (
                 <div
                   key={c.id ?? c.code}
-                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0A0C09] border border-white/[0.08] text-xs"
+                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#F5F5F5] border border-[#E8E8E8] text-xs"
                 >
-                  <span className="font-mono font-bold text-[#8CB31D]">{c.code}</span>
-                  <span className="text-white/[0.68]">{c.name}:</span>
+                  <span className="font-mono font-bold text-[#2980B9]">{c.code}</span>
+                  <span className="text-[#333333]/75">{c.name}:</span>
                   <ScoreCell value={weightsUsed[idx]} decimals={4} highlight />
                 </div>
               ))}
@@ -285,39 +285,39 @@ export default function TopsisPage() {
           </section>
 
           {/* Formula Card */}
-          <section className="rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] p-5 space-y-3">
+          <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Info className="w-4 h-4 text-[#8CB31D]" />
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#2C3E50]">
+                <Info className="w-4 h-4 text-[#4A90E2]" />
                 <span>Tahapan Matematis TOPSIS (float64)</span>
               </div>
               {winner && (
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-white/[0.68]">Prioritas #1:</span>
-                  <span className="px-2 py-0.5 rounded bg-[#8CB31D] text-[#0A0C09] font-bold">
+                  <span className="text-[#333333]/70">Prioritas #1:</span>
+                  <span className="px-2 py-0.5 rounded bg-[#FFC107] text-[#2C3E50] font-bold">
                     {winner.code}
                   </span>
-                  <span className="text-white font-medium">{winner.name}</span>
+                  <span className="text-[#2C3E50] font-semibold">{winner.name}</span>
                   <ScoreCell value={winner.score} decimals={4} highlight />
                 </div>
               )}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-xs tabular-nums">
-              <div className="rounded-lg bg-[#0A0C09] border border-white/[0.08] p-3">
-                <div className="text-[#8CB31D] font-semibold mb-1">1. Normalisasi R</div>
-                <div className="text-white">r<sub>ij</sub> = x<sub>ij</sub> / √(Σ<sub>i</sub> x<sub>ij</sub><sup>2</sup>)</div>
+              <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3">
+                <div className="text-[#2980B9] font-semibold mb-1">1. Normalisasi R</div>
+                <div className="text-[#2C3E50]">r<sub>ij</sub> = x<sub>ij</sub> / √(Σ<sub>i</sub> x<sub>ij</sub><sup>2</sup>)</div>
               </div>
-              <div className="rounded-lg bg-[#0A0C09] border border-white/[0.08] p-3">
-                <div className="text-[#8CB31D] font-semibold mb-1">2. Terbobot Y</div>
-                <div className="text-white">y<sub>ij</sub> = w<sub>j</sub> · r<sub>ij</sub></div>
+              <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3">
+                <div className="text-[#2980B9] font-semibold mb-1">2. Terbobot Y</div>
+                <div className="text-[#2C3E50]">y<sub>ij</sub> = w<sub>j</sub> · r<sub>ij</sub></div>
               </div>
-              <div className="rounded-lg bg-[#0A0C09] border border-white/[0.08] p-3">
-                <div className="text-[#8CB31D] font-semibold mb-1">3. Jarak Ideal</div>
-                <div className="text-white">D<sub>i</sub><sup>±</sup> = √(Σ<sub>j</sub> (y<sub>ij</sub> - A<sub>j</sub><sup>±</sup>)<sup>2</sup>)</div>
+              <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3">
+                <div className="text-[#2980B9] font-semibold mb-1">3. Jarak Ideal</div>
+                <div className="text-[#2C3E50]">D<sub>i</sub><sup>±</sup> = √(Σ<sub>j</sub> (y<sub>ij</sub> - A<sub>j</sub><sup>±</sup>)<sup>2</sup>)</div>
               </div>
-              <div className="rounded-lg bg-[#0A0C09] border border-white/[0.08] p-3">
-                <div className="text-[#8CB31D] font-semibold mb-1">4. Kedekatan V</div>
-                <div className="text-white">V<sub>i</sub> = D<sub>i</sub><sup>-</sup> / (D<sub>i</sub><sup>+</sup> + D<sub>i</sub><sup>-</sup>)</div>
+              <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3">
+                <div className="text-[#2980B9] font-semibold mb-1">4. Kedekatan V</div>
+                <div className="text-[#2C3E50]">V<sub>i</sub> = D<sub>i</sub><sup>-</sup> / (D<sub>i</sub><sup>+</sup> + D<sub>i</sub><sup>-</sup>)</div>
               </div>
             </div>
           </section>

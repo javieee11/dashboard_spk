@@ -207,7 +207,7 @@ export default function AhpTopsisPage() {
     const val = Number(delta || 0);
     if (val > 0) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#8CB31D] text-[#0A0C09] font-bold text-xs tabular-nums">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#50E3C2] text-[#2C3E50] font-bold text-xs tabular-nums">
           <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
           +{val}
         </span>
@@ -215,14 +215,14 @@ export default function AhpTopsisPage() {
     }
     if (val < 0) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F59E0B]/20 text-[#F59E0B] border border-[#F59E0B]/40 font-semibold text-xs tabular-nums">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FFC107]/25 text-[#F39C12] border border-[#F39C12]/40 font-semibold text-xs tabular-nums">
           <ArrowDownRight className="w-3.5 h-3.5" />
           {val}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/[0.05] text-white/[0.68] text-xs tabular-nums">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F5F5F5] text-[#333333]/70 border border-[#E8E8E8] text-xs tabular-nums">
         <Minus className="w-3 h-3" />
         0
       </span>
@@ -234,14 +234,14 @@ export default function AhpTopsisPage() {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/30">
-            <Sparkles className="w-3.5 h-3.5 text-[#8CB31D]" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/25">
+            <Sparkles className="w-3.5 h-3.5 text-[#2980B9]" />
             Phase 2 — Design · Hybrid AHP-TOPSIS
           </span>
-          <h1 className="mt-2 text-2xl font-bold text-white tracking-tight">
+          <h1 className="mt-2 text-2xl font-bold text-[#2C3E50] tracking-tight">
             Metode Hybrid AHP-TOPSIS
           </h1>
-          <p className="mt-1 text-sm text-white/[0.68]">
+          <p className="mt-1 text-sm text-[#333333]/75">
             Menggabungkan pembobotan objektif eigenvector AHP (Saaty pairwise) dengan pemeringkatan jarak solusi ideal TOPSIS.
           </p>
         </div>
@@ -250,23 +250,23 @@ export default function AhpTopsisPage() {
           type="button"
           onClick={loadAhpTopsis}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/40 hover:border-[#8CB31D] disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/30 hover:bg-[#4A90E2] hover:text-white disabled:opacity-60 transition-colors"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-[#8CB31D] ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Muat Ulang</span>
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 px-4 py-3 flex items-center justify-between gap-3 text-sm text-[#FCA5A5]">
+        <div className="rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/40 px-4 py-3 flex items-center justify-between gap-3 text-sm text-[#B91C1C]">
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
             <span>{error}</span>
           </div>
           <button
             type="button"
             onClick={loadAhpTopsis}
-            className="px-3 py-1 rounded-md text-xs font-semibold bg-[#EF4444] text-[#0A0C09] hover:brightness-110"
+            className="px-3 py-1 rounded-md text-xs font-semibold bg-[#DC2626] text-white hover:brightness-110"
           >
             Coba Lagi
           </button>
@@ -274,16 +274,16 @@ export default function AhpTopsisPage() {
       )}
 
       {loading && !data ? (
-        <div className="rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] p-12 flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-7 h-7 animate-spin text-[#8CB31D]" />
-          <p className="text-sm text-white/[0.68]">Menghitung Hybrid AHP-TOPSIS dan perbandingan peringkat...</p>
+        <div className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-12 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-7 h-7 animate-spin text-[#4A90E2]" />
+          <p className="text-sm text-[#333333]/75">Menghitung Hybrid AHP-TOPSIS dan perbandingan peringkat...</p>
         </div>
       ) : (
         <>
           {/* AHP Weight Notice Banner with CR Badge */}
           <section
-            className={`rounded-xl bg-[#1B1F1A] border p-4 sm:p-5 space-y-3 ${
-              isConsistent ? 'border-[#8CB31D]/50' : 'border-[#EF4444]'
+            className={`rounded-xl bg-white border shadow-sm p-4 sm:p-5 space-y-3 ${
+              isConsistent ? 'border-[#4A90E2]/45' : 'border-[#DC2626]'
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -291,8 +291,8 @@ export default function AhpTopsisPage() {
                 <div
                   className={`p-2 rounded-lg shrink-0 ${
                     isConsistent
-                      ? 'bg-[#8CB31D] text-[#0A0C09]'
-                      : 'bg-[#EF4444] text-[#0A0C09]'
+                      ? 'bg-[#50E3C2] text-[#2C3E50]'
+                      : 'bg-[#DC2626] text-white'
                   }`}
                 >
                   {isConsistent ? (
@@ -302,12 +302,12 @@ export default function AhpTopsisPage() {
                   )}
                 </div>
                 <div>
-                  <h2 className="text-sm font-semibold text-white">
+                  <h2 className="text-sm font-semibold text-[#2C3E50]">
                     Menggunakan Bobot Eigenvector AHP (Phase 2 — Pembobotan AHP)
                   </h2>
-                  <p className="mt-0.5 text-xs text-white/[0.68]">
-                    Bobot diturunkan dari matriks perbandingan berpasangan 6×6 melalui metode <code className="text-white">Matrix Squaring</code>.{' '}
-                    <Link to="/ahp" className="text-[#8CB31D] font-semibold hover:underline">
+                  <p className="mt-0.5 text-xs text-[#333333]/75">
+                    Bobot diturunkan dari matriks perbandingan berpasangan 6×6 melalui metode <code className="text-[#2C3E50] font-semibold">Matrix Squaring</code>.{' '}
+                    <Link to="/ahp" className="text-[#2980B9] font-semibold hover:underline">
                       Ubah Matriks AHP →
                     </Link>
                   </p>
@@ -319,8 +319,8 @@ export default function AhpTopsisPage() {
                   title={`Consistency Ratio = ${crVal.toFixed(10)}`}
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold tabular-nums ${
                     isConsistent
-                      ? 'bg-[#8CB31D] text-[#0A0C09]'
-                      : 'bg-[#EF4444] text-[#0A0C09]'
+                      ? 'bg-[#50E3C2] text-[#2C3E50]'
+                      : 'bg-[#DC2626] text-white'
                   }`}
                 >
                   {isConsistent ? (
@@ -334,7 +334,7 @@ export default function AhpTopsisPage() {
             </div>
 
             {!isConsistent && (
-              <div className="rounded-lg bg-[#EF4444]/15 border border-[#EF4444]/40 px-3.5 py-2 text-xs text-[#FCA5A5]">
+              <div className="rounded-lg bg-[#DC2626]/10 border border-[#DC2626]/40 px-3.5 py-2 text-xs text-[#B91C1C]">
                 Peringatan Saaty: Nilai Consistency Ratio (CR = {crVal.toFixed(4)}) melebihi ambang batas 0.10. Tinjau ulang matriks pairwise pada halaman Pembobotan AHP.
               </div>
             )}
@@ -343,10 +343,10 @@ export default function AhpTopsisPage() {
               {criteria.map((c, idx) => (
                 <div
                   key={c.id ?? c.code}
-                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#0A0C09] border border-white/[0.08] text-xs"
+                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#F5F5F5] border border-[#E8E8E8] text-xs"
                 >
-                  <span className="font-mono font-bold text-[#8CB31D]">{c.code}</span>
-                  <span className="text-white/[0.68]">{c.name}:</span>
+                  <span className="font-mono font-bold text-[#2980B9]">{c.code}</span>
+                  <span className="text-[#333333]/75">{c.name}:</span>
                   <ScoreCell value={weightsUsed[idx]} decimals={4} highlight />
                 </div>
               ))}
@@ -354,18 +354,18 @@ export default function AhpTopsisPage() {
           </section>
 
           {/* Rank Delta Comparison Table vs Manual TOPSIS */}
-          <section className="rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] overflow-hidden">
-            <div className="px-5 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+          <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E8E8E8] flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/30">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/25">
                     Analisis Pergeseran
                   </span>
-                  <h2 className="text-base font-semibold text-white tracking-tight">
+                  <h2 className="text-base font-semibold text-[#2C3E50] tracking-tight">
                     Perbandingan Rank Delta: AHP-TOPSIS vs TOPSIS Manual
                   </h2>
                 </div>
-                <p className="mt-1 text-xs text-white/[0.68]">
+                <p className="mt-1 text-xs text-[#333333]/75">
                   Delta positif (+N) menunjukkan kenaikan peringkat saat bobot subjektif manual digantikan bobot eigenvector AHP.
                 </p>
               </div>
@@ -375,13 +375,13 @@ export default function AhpTopsisPage() {
                   {upwardMovers.slice(0, 3).map((m) => (
                     <span
                       key={m.code}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#2D3F0E] border border-[#8CB31D]/40 text-xs text-white tabular-nums"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#D9E3F0]/60 border border-[#4A90E2]/30 text-xs text-[#2C3E50] tabular-nums"
                     >
-                      <span className="font-mono font-bold text-[#8CB31D]">{m.code}</span>
+                      <span className="font-mono font-bold text-[#2980B9]">{m.code}</span>
                       <span>
                         #{m.topsis_rank} → #{m.ahp_topsis_rank}
                       </span>
-                      <span className="px-1.5 py-0.5 rounded bg-[#8CB31D] text-[#0A0C09] font-bold text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded bg-[#50E3C2] text-[#2C3E50] font-bold text-[10px]">
                         +{m.delta}
                       </span>
                     </span>
@@ -391,32 +391,32 @@ export default function AhpTopsisPage() {
             </div>
 
             {rankDeltaList.length === 0 ? (
-              <div className="px-5 py-8 text-center text-sm text-white/[0.68]">
+              <div className="px-5 py-8 text-center text-sm text-[#333333]/70">
                 Belum ada data perbandingan peringkat.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-sm">
                   <thead>
-                    <tr className="bg-[#2D3F0E] text-white">
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                    <tr className="bg-[#2C3E50] text-white">
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                         Kode
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08] min-w-[200px]">
+                      <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10 min-w-[200px]">
                         Alternatif Fitur
                       </th>
-                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                         Rank TOPSIS Manual
                       </th>
-                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                         Rank AHP-TOPSIS
                       </th>
-                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/[0.08]">
+                      <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
                         Delta Peringkat
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/[0.08]">
+                  <tbody className="divide-y divide-[#E8E8E8]">
                     {rankDeltaList.map((row) => {
                       const isBoosted = Number(row.delta) > 0;
                       return (
@@ -424,22 +424,22 @@ export default function AhpTopsisPage() {
                           key={row.code}
                           className={`transition-colors ${
                             isBoosted
-                              ? 'bg-[#2D3F0E]/25 hover:bg-[#2D3F0E]/40'
-                              : 'hover:bg-[#2D3F0E]/20'
+                              ? 'bg-[#D9E3F0]/35 hover:bg-[#D9E3F0]/55'
+                              : 'hover:bg-[#D9E3F0]/25'
                           }`}
                         >
-                          <td className="px-4 py-2.5 font-mono text-xs font-bold text-[#8CB31D] whitespace-nowrap">
+                          <td className="px-4 py-2.5 font-mono text-xs font-bold text-[#2980B9] whitespace-nowrap">
                             {row.code}
                           </td>
-                          <td className="px-4 py-2.5 text-sm text-white font-medium">
+                          <td className="px-4 py-2.5 text-sm text-[#2C3E50] font-medium">
                             {row.name}
                           </td>
-                          <td className="px-4 py-2.5 text-right tabular-nums text-xs text-white/[0.68]">
+                          <td className="px-4 py-2.5 text-right tabular-nums text-xs text-[#333333]/75">
                             #{row.topsis_rank}
                           </td>
-                          <td className="px-4 py-2.5 text-right tabular-nums text-xs font-semibold text-white">
+                          <td className="px-4 py-2.5 text-right tabular-nums text-xs font-semibold text-[#2C3E50]">
                             {row.ahp_topsis_rank === 1 ? (
-                              <span className="inline-flex px-2 py-0.5 rounded bg-[#8CB31D] text-[#0A0C09] font-bold">
+                              <span className="inline-flex px-2 py-0.5 rounded bg-[#FFC107] text-[#2C3E50] font-bold">
                                 #1
                               </span>
                             ) : (

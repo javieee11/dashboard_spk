@@ -166,14 +166,14 @@ export default function WpPage() {
       {/* Page Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/30">
-            <Sigma className="w-3.5 h-3.5 text-[#8CB31D]" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/25">
+            <Sigma className="w-3.5 h-3.5 text-[#2980B9]" />
             Phase 2 — Design · Weighted Product
           </span>
-          <h1 className="mt-2 text-2xl font-bold text-white tracking-tight">
+          <h1 className="mt-2 text-2xl font-bold text-[#2C3E50] tracking-tight">
             Metode Weighted Product (WP)
           </h1>
-          <p className="mt-1 text-sm text-white/[0.68]">
+          <p className="mt-1 text-sm text-[#333333]/75">
             Model perkalian eksponensial dengan pangkat bertanda (+Benefit / -Cost) menggunakan bobot manual dan ketahanan terhadap rank reversal (IIA).
           </p>
         </div>
@@ -182,23 +182,23 @@ export default function WpPage() {
           type="button"
           onClick={loadWp}
           disabled={loading}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#2D3F0E] text-white border border-[#8CB31D]/40 hover:border-[#8CB31D] disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/30 hover:bg-[#4A90E2] hover:text-white disabled:opacity-60 transition-colors"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-[#8CB31D] ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Muat Ulang</span>
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl bg-[#EF4444]/15 border border-[#EF4444]/40 px-4 py-3 flex items-center justify-between gap-3 text-sm text-[#FCA5A5]">
+        <div className="rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/40 px-4 py-3 flex items-center justify-between gap-3 text-sm text-[#B91C1C]">
           <div className="flex items-center gap-2.5">
-            <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
             <span>{error}</span>
           </div>
           <button
             type="button"
             onClick={loadWp}
-            className="px-3 py-1 rounded-md text-xs font-semibold bg-[#EF4444] text-[#0A0C09] hover:brightness-110"
+            className="px-3 py-1 rounded-md text-xs font-semibold bg-[#DC2626] text-white hover:brightness-110"
           >
             Coba Lagi
           </button>
@@ -206,41 +206,41 @@ export default function WpPage() {
       )}
 
       {loading && !data ? (
-        <div className="rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] p-12 flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-7 h-7 animate-spin text-[#8CB31D]" />
-          <p className="text-sm text-white/[0.68]">Menghitung vektor Si dan preferensi Vi metode WP...</p>
+        <div className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-12 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-7 h-7 animate-spin text-[#4A90E2]" />
+          <p className="text-sm text-[#333333]/75">Menghitung vektor Si dan preferensi Vi metode WP...</p>
         </div>
       ) : (
         <>
           {/* Formula & Signed Weights Card */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            <section className="lg:col-span-5 rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] p-5 space-y-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
-                <Info className="w-4 h-4 text-[#8CB31D]" />
+            <section className="lg:col-span-5 rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-5 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#2C3E50]">
+                <Info className="w-4 h-4 text-[#4A90E2]" />
                 <span>Formulasi Matematis WP (float64)</span>
               </div>
-              <div className="rounded-lg bg-[#0A0C09] border border-white/[0.08] p-3.5 font-mono text-xs text-white space-y-2 tabular-nums">
+              <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3.5 font-mono text-xs text-[#2C3E50] space-y-2 tabular-nums">
                 <div>
-                  <span className="text-[#8CB31D] font-semibold">1. Bobot Bertanda:</span>{' '}
+                  <span className="text-[#2980B9] font-semibold">1. Bobot Bertanda:</span>{' '}
                   W<sub>j</sub> = +w<sub>j</sub> (Benefit), W<sub>j</sub> = -w<sub>j</sub> (Cost)
                 </div>
                 <div>
-                  <span className="text-[#8CB31D] font-semibold">2. Vektor S:</span>{' '}
+                  <span className="text-[#2980B9] font-semibold">2. Vektor S:</span>{' '}
                   S<sub>i</sub> = ∏<sub>j=1..n</sub> (x<sub>ij</sub>)<sup>W<sub>j</sub></sup>
                 </div>
                 <div>
-                  <span className="text-[#8CB31D] font-semibold">3. Preferensi Relatif:</span>{' '}
+                  <span className="text-[#2980B9] font-semibold">3. Preferensi Relatif:</span>{' '}
                   V<sub>i</sub> = S<sub>i</sub> / Σ<sub>k=1..m</sub> S<sub>k</sub>
                 </div>
               </div>
               {winner && (
-                <div className="rounded-lg bg-[#2D3F0E]/40 border border-[#8CB31D]/30 px-3.5 py-2.5 flex items-center justify-between gap-3">
-                  <span className="text-xs text-white/[0.68]">Prioritas #1 WP:</span>
+                <div className="rounded-lg bg-[#D9E3F0]/50 border border-[#4A90E2]/35 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                  <span className="text-xs text-[#2C3E50]/80 font-medium">Prioritas #1 WP:</span>
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="px-2 py-0.5 rounded bg-[#8CB31D] text-[#0A0C09] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-[#FFC107] text-[#2C3E50] font-bold">
                       {winner.code}
                     </span>
-                    <span className="font-medium text-white truncate max-w-[160px]">
+                    <span className="font-semibold text-[#2C3E50] truncate max-w-[160px]">
                       {winner.name}
                     </span>
                     <ScoreCell value={winner.score} decimals={4} highlight />
@@ -250,12 +250,12 @@ export default function WpPage() {
             </section>
 
             {/* Signed Weights Badges */}
-            <section className="lg:col-span-7 rounded-xl bg-[#1B1F1A] border border-[#2D3F0E] p-5 space-y-3">
+            <section className="lg:col-span-7 rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-sm font-semibold text-white">
+                <h2 className="text-sm font-semibold text-[#2C3E50]">
                   Eksponen Bobot Bertanda (W<sub>j</sub>) · Bobot Manual
                 </h2>
-                <span className="text-xs text-white/[0.68] tabular-nums">
+                <span className="text-xs text-[#333333]/75 tabular-nums">
                   Σ |W<sub>j</sub>| ={' '}
                   <ScoreCell
                     value={signedWeights.reduce((a, b) => a + Math.abs(Number(b || 0)), 0)}
@@ -272,18 +272,18 @@ export default function WpPage() {
                   return (
                     <div
                       key={c.id ?? c.code}
-                      className="rounded-lg bg-[#0A0C09] border border-white/[0.08] px-3 py-2.5 flex items-center justify-between gap-2"
+                      className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] px-3 py-2.5 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-xs font-bold text-[#8CB31D]">
+                          <span className="font-mono text-xs font-bold text-[#2980B9]">
                             {c.code}
                           </span>
                           <span
                             className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
                               isBenefit
-                                ? 'bg-[#8CB31D] text-[#0A0C09]'
-                                : 'bg-[#F59E0B] text-[#0A0C09]'
+                                ? 'bg-[#50E3C2] text-[#2C3E50]'
+                                : 'bg-[#FFC107] text-[#2C3E50]'
                             }`}
                           >
                             {isBenefit ? (
@@ -294,14 +294,14 @@ export default function WpPage() {
                             {isBenefit ? '+ Benefit' : '- Cost'}
                           </span>
                         </div>
-                        <p className="mt-1 text-xs text-white/[0.68] truncate" title={c.name}>
+                        <p className="mt-1 text-xs text-[#333333]/75 truncate" title={c.name}>
                           {c.name}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
                         <div
                           className={`font-mono text-xs font-bold tabular-nums ${
-                            isBenefit ? 'text-[#8CB31D]' : 'text-[#F59E0B]'
+                            isBenefit ? 'text-[#2980B9]' : 'text-[#F39C12]'
                           }`}
                           title={`W_${c.code} = ${Number(sw).toFixed(10)}`}
                         >

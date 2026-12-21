@@ -4,7 +4,7 @@ import ScoreCell from './ScoreCell';
 
 /**
  * RankingTable renders ranked alternatives (Rank 1..m) with:
- * - #8CB31D badge + #0A0C09 bold text for Rank #1 (WCAG compliant)
+ * - #FFC107 badge + #2C3E50 bold text for Rank #1 (WCAG compliant)
  * - source_type badge ('wajib_brief' | 'tambahan')
  * - configurable extraColumns (e.g. Si, Di+, Di-, Rank Delta)
  * - ScoreCell with tabular-nums and 10-decimal tooltip

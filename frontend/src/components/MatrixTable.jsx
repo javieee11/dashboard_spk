@@ -2,9 +2,9 @@ import React from 'react';
 import ScoreCell from './ScoreCell';
 
 /**
- * MatrixTable renders a dark-executive SPK matrix with:
- * - #2D3F0E header row
- * - Sticky left label/code column (bg-[#1B1F1A] / header bg-[#2D3F0E])
+ * MatrixTable renders a clean SPK matrix with:
+ * - #2C3E50 header row
+ * - Sticky left label/code column (bg-white / header bg-[#2C3E50])
  * - Horizontal overflow wrapper (overflow-x-auto)
  * - ScoreCell with tabular-nums and 10-decimal tooltip
  * - Optional footerRows (e.g., Max/Min, √Σx², A+, A-)
