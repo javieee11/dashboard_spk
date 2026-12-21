@@ -1,10 +1,11 @@
 import React from 'react';
 import ScoreCell from './ScoreCell';
+import { useLanguage } from '../context/LanguageContext';
 
 /**
- * MatrixTable renders a clean SPK matrix with:
- * - #2C3E50 header row
- * - Sticky left label/code column (bg-white / header bg-[#2C3E50])
+ * MatrixTable renders a dual-mode (Dark/Light) SPK matrix with:
+ * - Theme-adaptive header row (--table-head-bg)
+ * - Solid opaque sticky left label/code column (no bleed-through on horizontal scroll)
  * - Horizontal overflow wrapper (overflow-x-auto)
  * - ScoreCell with tabular-nums and 10-decimal tooltip
  * - Optional footerRows (e.g., Max/Min, √Σx², A+, A-)
@@ -14,15 +15,20 @@ export default function MatrixTable({
   subtitle,
   badge,
   headerRight,
-  rowHeaderLabel = 'Alternatif',
+  rowHeaderLabel,
   columns = [],
   rows = [],
   footerRows = [],
   decimals = 4,
   integer = false,
-  emptyMessage = 'Belum ada data matriks.',
+  emptyMessage,
   className = '',
 }) {
+  const { t } = useLanguage();
+
+  const resolvedRowHeader = rowHeaderLabel || t('table.alternative');
+  const resolvedEmptyMessage = emptyMessage || t('table.emptyMatrix');
+
   const normalizedCols = columns.map((col, idx) =>
     typeof col === 'string' ? { key: col, label: col, index: idx } : { ...col, index: idx }
   );
@@ -51,26 +57,24 @@ export default function MatrixTable({
   };
 
   return (
-    <section
-      className={`rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden ${className}`}
-    >
+    <section className={`spk-card shadow-sm overflow-hidden ${className}`}>
       {(title || subtitle || badge || headerRight) && (
-        <div className="px-5 py-4 border-b border-[#E8E8E8] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-5 py-4 border-b border-spk-border flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               {badge && (
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/25">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold spk-badge-phase">
                   {badge}
                 </span>
               )}
               {title && (
-                <h3 className="text-base font-semibold text-[#2C3E50] tracking-tight">
+                <h3 className="text-base font-bold text-spk-text tracking-tight">
                   {title}
                 </h3>
               )}
             </div>
             {subtitle && (
-              <p className="mt-1 text-xs text-[#333333]/75 leading-relaxed">
+              <p className="mt-1 text-xs text-spk-secondary leading-relaxed">
                 {subtitle}
               </p>
             )}
@@ -80,21 +84,21 @@ export default function MatrixTable({
       )}
 
       {rows.length === 0 ? (
-        <div className="px-5 py-8 text-center text-sm text-[#333333]/70">
-          {emptyMessage}
+        <div className="px-5 py-10 text-center text-xs sm:text-sm text-spk-secondary">
+          {resolvedEmptyMessage}
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto thin-scrollbar">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="bg-[#2C3E50] text-white">
-                <th className="sticky left-0 z-20 bg-[#2C3E50] px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-r border-white/10 min-w-[180px]">
-                  {rowHeaderLabel}
+              <tr className="bg-spk-thead text-spk-theadtext">
+                <th className="sticky left-0 z-20 bg-spk-thead px-4 py-3 text-left text-xs font-bold uppercase tracking-wider border-b border-r border-spk-theadborder min-w-[175px]">
+                  {resolvedRowHeader}
                 </th>
                 {normalizedCols.map((col) => (
                   <th
                     key={col.key ?? col.index}
-                    className={`px-3.5 py-3 text-xs font-semibold uppercase tracking-wider border-b border-white/10 whitespace-nowrap ${
+                    className={`px-3.5 py-3 text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder whitespace-nowrap ${
                       col.align === 'left'
                         ? 'text-left'
                         : col.align === 'center'
@@ -102,17 +106,25 @@ export default function MatrixTable({
                         : 'text-right'
                     }`}
                   >
-                    <div className="inline-flex flex-col items-end gap-0.5">
+                    <div
+                      className={`inline-flex flex-col gap-0.5 ${
+                        col.align === 'left'
+                          ? 'items-start'
+                          : col.align === 'center'
+                          ? 'items-center'
+                          : 'items-end'
+                      }`}
+                    >
                       <div className="flex items-center gap-1.5">
                         <span>{col.label}</span>
                         {col.badge && (
                           <span
                             className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
                               col.badge.variant === 'benefit'
-                                ? 'bg-[#50E3C2] text-[#2C3E50]'
+                                ? 'bg-[#8CB31D] text-[#0A0C09]'
                                 : col.badge.variant === 'cost'
-                                ? 'bg-[#FFC107] text-[#2C3E50]'
-                                : 'bg-white/15 text-white border border-white/20'
+                                ? 'bg-[#F59E0B] text-[#0A0C09]'
+                                : 'bg-spk-inset text-spk-text border border-spk-border'
                             }`}
                           >
                             {col.badge.text}
@@ -120,7 +132,7 @@ export default function MatrixTable({
                         )}
                       </div>
                       {col.subLabel && (
-                        <span className="text-[11px] font-normal normal-case text-[#D9E3F0]/85">
+                        <span className="text-[11px] font-normal normal-case text-spk-theadsub">
                           {col.subLabel}
                         </span>
                       )}
@@ -130,7 +142,7 @@ export default function MatrixTable({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[#E8E8E8]">
+            <tbody className="divide-y divide-spk-border">
               {rows.map((row, rowIdx) => {
                 const rowKey = row.id ?? row.code ?? row.label ?? rowIdx;
                 const rowCode = row.code ?? row.label ?? `#${rowIdx + 1}`;
@@ -139,15 +151,18 @@ export default function MatrixTable({
                 return (
                   <tr
                     key={rowKey}
-                    className="group hover:bg-[#D9E3F0]/35 transition-colors"
+                    className="group hover:bg-spk-hover transition-colors duration-150"
                   >
-                    <td className="sticky left-0 z-10 bg-white group-hover:bg-[#EEF3F9] px-4 py-2.5 border-r border-[#E8E8E8] transition-colors">
+                    <td className="sticky left-0 z-10 bg-spk-surface group-hover:bg-spk-stickyhover px-4 py-2.5 border-r border-spk-border transition-colors duration-150">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-mono text-xs font-semibold text-[#2980B9] shrink-0">
+                        <span className="font-mono text-xs font-bold text-spk-accent shrink-0">
                           {rowCode}
                         </span>
                         {rowName && (
-                          <span className="text-xs text-[#333333] font-medium truncate max-w-[200px]" title={rowName}>
+                          <span
+                            className="text-xs text-spk-text font-medium truncate max-w-[195px]"
+                            title={rowName}
+                          >
                             {rowName}
                           </span>
                         )}
@@ -173,7 +188,7 @@ export default function MatrixTable({
                           {col.render ? (
                             col.render(val, row, rowIdx)
                           ) : typeof val === 'string' && Number.isNaN(Number(val)) ? (
-                            <span className="text-xs text-[#333333]">{val}</span>
+                            <span className="text-xs text-spk-text">{val}</span>
                           ) : (
                             <ScoreCell
                               value={val}
@@ -191,24 +206,24 @@ export default function MatrixTable({
             </tbody>
 
             {footerRows.length > 0 && (
-              <tfoot className="border-t-2 border-[#D9E3F0] bg-[#F5F5F5]">
+              <tfoot className="border-t-2 border-spk-borderaccent bg-spk-footer">
                 {footerRows.map((footer, fIdx) => {
                   const accentClass =
                     footer.variant === 'positive'
-                      ? 'text-[#2980B9]'
+                      ? 'text-spk-accent'
                       : footer.variant === 'negative'
-                      ? 'text-[#F39C12]'
-                      : 'text-[#2C3E50]';
+                      ? 'text-spk-amber'
+                      : 'text-spk-text';
 
                   return (
-                    <tr key={footer.label ?? fIdx} className="border-t border-[#E8E8E8]">
-                      <td className="sticky left-0 z-10 bg-[#F5F5F5] px-4 py-2.5 border-r border-[#E8E8E8]">
+                    <tr key={footer.label ?? fIdx} className="border-t border-spk-border">
+                      <td className="sticky left-0 z-10 bg-spk-footer px-4 py-2.5 border-r border-spk-border">
                         <div className="flex flex-col">
-                          <span className={`text-xs font-semibold ${accentClass}`}>
+                          <span className={`text-xs font-bold ${accentClass}`}>
                             {footer.label}
                           </span>
                           {footer.subLabel && (
-                            <span className="text-[11px] text-[#333333]/70">
+                            <span className="text-[11px] text-spk-secondary">
                               {footer.subLabel}
                             </span>
                           )}
@@ -224,9 +239,9 @@ export default function MatrixTable({
                             className="px-3.5 py-2.5 text-right whitespace-nowrap"
                           >
                             {val === null || val === undefined ? (
-                              <span className="text-xs text-[#333333]/35">—</span>
+                              <span className="text-xs text-spk-muted">—</span>
                             ) : typeof val === 'string' && Number.isNaN(Number(val)) ? (
-                              <span className={`text-xs font-medium ${accentClass}`}>
+                              <span className={`text-xs font-semibold ${accentClass}`}>
                                 {val}
                               </span>
                             ) : (
@@ -236,7 +251,9 @@ export default function MatrixTable({
                                 integer={fInteger}
                                 highlight={footer.variant === 'positive'}
                                 className={
-                                  footer.variant === 'negative' ? '!text-[#F39C12] font-semibold' : ''
+                                  footer.variant === 'negative'
+                                    ? '!text-spk-amber font-bold'
+                                    : ''
                                 }
                               />
                             )}

@@ -21,9 +21,12 @@ import {
 } from '../api/client';
 import { useAppContext } from '../components/SidebarLayout';
 import ScoreCell from '../components/ScoreCell';
+import PageSkeleton from '../components/PageSkeleton';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function AlternativesPage() {
   const { refreshVersion, triggerRefresh } = useAppContext();
+  const { t } = useLanguage();
 
   const [criteria, setCriteria] = useState([]);
   const [alternatives, setAlternatives] = useState([]);
@@ -35,7 +38,6 @@ export default function AlternativesPage() {
   const [sourceFilter, setSourceFilter] = useState('all');
   const [exportingCsv, setExportingCsv] = useState(false);
 
-  // Add / Edit modal state
   const [modalMode, setModalMode] = useState(null); // null | 'create' | 'edit'
   const [editingId, setEditingId] = useState(null);
   const [formState, setFormState] = useState({
@@ -48,7 +50,6 @@ export default function AlternativesPage() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState(null);
 
-  // Delete confirmation modal
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -63,11 +64,11 @@ export default function AlternativesPage() {
       setCriteria(res.criteria ?? []);
       setAlternatives(res.items ?? []);
     } catch (err) {
-      setError(extractApiError(err, 'Gagal memuat daftar alternatif.'));
+      setError(extractApiError(err, t('alternatives.loadError')));
     } finally {
       setLoading(false);
     }
-  }, [search, sourceFilter]);
+  }, [search, sourceFilter, t]);
 
   useEffect(() => {
     loadAlternatives();
@@ -118,7 +119,7 @@ export default function AlternativesPage() {
       const num = Number(raw);
       if (raw === '' || raw === undefined || !Number.isFinite(num) || num <= 0) {
         setFormError(
-          `Skor ${c.code} (${c.name}) wajib bernilai lebih besar dari 0 (min 0.0001).`
+          t('alternatives.scorePositiveError', { code: c.code, name: c.name })
         );
         return;
       }
@@ -139,20 +140,26 @@ export default function AlternativesPage() {
         await createAlternative(payload);
         setBanner({
           type: 'success',
-          text: `Alternatif ${payload.code} (${payload.name}) berhasil ditambahkan.`,
+          text: t('alternatives.createSuccess', {
+            code: payload.code,
+            name: payload.name,
+          }),
         });
       } else {
         await updateAlternative(editingId, payload);
         setBanner({
           type: 'success',
-          text: `Alternatif ${payload.code} (${payload.name}) berhasil diperbarui.`,
+          text: t('alternatives.updateSuccess', {
+            code: payload.code,
+            name: payload.name,
+          }),
         });
       }
       setModalMode(null);
       await loadAlternatives();
       await triggerRefresh();
     } catch (err) {
-      setFormError(extractApiError(err, 'Gagal menyimpan alternatif.'));
+      setFormError(extractApiError(err, t('alternatives.saveError')));
     } finally {
       setSubmitting(false);
     }
@@ -170,13 +177,13 @@ export default function AlternativesPage() {
       await triggerRefresh();
       setBanner({
         type: 'success',
-        text: `Alternatif ${removed} berhasil dihapus dan seluruh peringkat dihitung ulang.`,
+        text: t('alternatives.deleteSuccess', { code: removed }),
       });
     } catch (err) {
       setDeleteTarget(null);
       setBanner({
         type: 'error',
-        text: extractApiError(err, 'Gagal menghapus alternatif.'),
+        text: extractApiError(err, t('alternatives.deleteError')),
       });
     } finally {
       setDeleting(false);
@@ -191,27 +198,31 @@ export default function AlternativesPage() {
     } catch (err) {
       setBanner({
         type: 'error',
-        text: extractApiError(err, 'Gagal mengunduh CSV alternatif.'),
+        text: extractApiError(err, t('alternatives.exportError')),
       });
     } finally {
       setExportingCsv(false);
     }
   };
 
+  if (loading && alternatives.length === 0 && !search && sourceFilter === 'all') {
+    return <PageSkeleton cards={0} rows={8} />;
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-[#D9E3F0] text-[#2C3E50] text-xs font-semibold border border-[#4A90E2]/25 mb-2">
-            <Layers className="w-3.5 h-3.5 text-[#2980B9]" />
-            <span>Phase 1 — Intelligence</span>
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-lg text-xs font-semibold spk-badge-phase mb-2">
+            <Layers className="w-3.5 h-3.5 text-spk-accent" />
+            <span>{t('alternatives.phaseBadge')}</span>
           </div>
-          <h1 className="text-2xl font-bold text-[#2C3E50] tracking-tight">
-            Alternatif Fitur &amp; Matriks Skor
+          <h1 className="text-2xl font-bold text-spk-text tracking-tight">
+            {t('alternatives.title')}
           </h1>
-          <p className="mt-1 text-xs text-[#333333]/75">
-            Seluruh nilai skor mentah wajib &gt; 0 (divalidasi oleh UI, FastAPI Pydantic, dan MySQL CHECK constraint).
+          <p className="mt-1 text-xs sm:text-sm text-spk-secondary">
+            {t('alternatives.subtitle')}
           </p>
         </div>
 
@@ -220,45 +231,45 @@ export default function AlternativesPage() {
             type="button"
             onClick={handleExportCsv}
             disabled={exportingCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/30 hover:bg-[#4A90E2] hover:text-white disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs spk-btn-secondary disabled:opacity-60"
           >
             {exportingCsv ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-spk-accent" />
             ) : (
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5 text-spk-accent" />
             )}
-            <span>Export CSV</span>
+            <span>{t('alternatives.exportCsv')}</span>
           </button>
 
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#4A90E2] text-white hover:bg-[#2980B9] transition-colors shadow-sm"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs spk-btn-primary shadow-xs"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>Tambah Alternatif</span>
+            <span>{t('alternatives.addBtn')}</span>
           </button>
         </div>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="spk-card shadow-sm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#333333]/50 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-spk-muted absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Cari kode (A05) atau nama fitur..."
+            placeholder={t('alternatives.searchPh')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] focus:bg-white focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333] placeholder:text-[#333333]/50"
+            className="w-full pl-9 pr-3 py-2 spk-input text-xs placeholder:text-spk-muted"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-spk-inset border border-spk-border p-1">
           {[
-            { value: 'all', label: 'Semua' },
-            { value: 'wajib_brief', label: 'Wajib Brief' },
-            { value: 'tambahan', label: 'Tambahan' },
+            { value: 'all', label: t('common.all') },
+            { value: 'wajib_brief', label: t('common.wajibBrief') },
+            { value: 'tambahan', label: t('common.tambahan') },
           ].map((tab) => {
             const active = sourceFilter === tab.value;
             return (
@@ -268,8 +279,8 @@ export default function AlternativesPage() {
                 onClick={() => setSourceFilter(tab.value)}
                 className={`px-3 py-1.5 rounded-lg text-xs transition-all ${
                   active
-                    ? 'bg-[#4A90E2] text-white font-semibold shadow-sm'
-                    : 'bg-[#F5F5F5] text-[#333333]/80 border border-[#E8E8E8] hover:border-[#4A90E2] hover:text-[#2C3E50]'
+                    ? 'bg-[#8CB31D] text-[#0A0C09] font-extrabold shadow-xs'
+                    : 'text-spk-secondary hover:text-spk-text font-medium'
                 }`}
               >
                 {tab.label}
@@ -281,24 +292,25 @@ export default function AlternativesPage() {
 
       {banner && (
         <div
-          className={`rounded-xl px-4 py-3 border text-xs flex items-center justify-between gap-3 ${
+          className={`rounded-2xl px-4 py-3 border text-xs flex items-center justify-between gap-3 ${
             banner.type === 'error'
-              ? 'bg-[#DC2626]/10 border-[#DC2626]/40 text-[#B91C1C]'
-              : 'bg-[#50E3C2]/20 border-[#50E3C2] text-[#2C3E50]'
+              ? 'bg-spk-dangerbg border-spk-dangerborder text-spk-dangertext'
+              : 'bg-spk-elevated border-spk-borderaccent text-spk-text'
           }`}
         >
           <div className="flex items-center gap-2">
             {banner.type === 'error' ? (
-              <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-spk-danger shrink-0" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 text-[#2980B9] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-spk-accent shrink-0" />
             )}
             <span>{banner.text}</span>
           </div>
           <button
             type="button"
             onClick={() => setBanner(null)}
-            className="text-[#333333]/65 hover:text-[#2C3E50]"
+            className="text-spk-secondary hover:text-spk-text"
+            aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -306,90 +318,90 @@ export default function AlternativesPage() {
       )}
 
       {error && (
-        <div className="rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/40 p-4 text-xs text-[#B91C1C] flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
+        <div className="rounded-2xl bg-spk-dangerbg border border-spk-dangerborder p-4 text-xs text-spk-dangertext flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-spk-danger shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Alternatives Matrix Table */}
-      <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#E8E8E8] flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-[#2C3E50]">
-            Menampilkan {alternatives.length} Alternatif
+      <section className="spk-card shadow-sm overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-spk-border flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-spk-text">
+            {t('alternatives.showingCount', { count: alternatives.length })}
           </h2>
-          <span className="text-[11px] text-[#333333]/70">
-            Hover nilai untuk melihat presisi IEEE-754 (10 desimal)
+          <span className="text-[11px] text-spk-secondary">
+            {t('common.precisionHint')}
           </span>
         </div>
 
-        {loading && alternatives.length === 0 ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-xs text-[#333333]/70">
-            <Loader2 className="w-4 h-4 animate-spin text-[#4A90E2]" />
-            <span>Memuat alternatif...</span>
-          </div>
-        ) : alternatives.length === 0 ? (
-          <div className="py-10 text-center text-xs text-[#333333]/70">
-            Tidak ada alternatif yang cocok dengan filter pencarian.
+        {alternatives.length === 0 ? (
+          <div className="py-10 px-5 text-center text-xs sm:text-sm text-spk-secondary">
+            {search || sourceFilter !== 'all'
+              ? t('alternatives.emptySearch')
+              : t('table.emptyMatrix')}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto thin-scrollbar">
             <table className="w-full border-collapse text-sm">
               <thead>
-                <tr className="bg-[#2C3E50] text-white">
-                  <th className="sticky left-0 z-20 bg-[#2C3E50] px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-r border-white/10 min-w-[210px]">
-                    Alternatif
+                <tr className="bg-spk-thead text-spk-theadtext">
+                  <th className="sticky left-0 z-20 bg-spk-thead px-4 py-3 text-left text-xs font-bold uppercase tracking-wider border-b border-r border-spk-theadborder min-w-[205px]">
+                    {t('table.alternative')}
                   </th>
-                  <th className="px-3.5 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10 whitespace-nowrap">
-                    Sumber
+                  <th className="px-3.5 py-3 text-left text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder whitespace-nowrap">
+                    {t('table.source')}
                   </th>
                   {criteria.map((c) => (
                     <th
                       key={c.id}
-                      className="px-3.5 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10 whitespace-nowrap"
+                      className="px-3.5 py-3 text-right text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder whitespace-nowrap"
                     >
                       <div className="inline-flex flex-col items-end gap-0.5">
                         <div className="flex items-center gap-1.5">
                           <span>{c.code}</span>
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase ${
                               c.type === 'benefit'
-                                ? 'bg-[#50E3C2] text-[#2C3E50]'
-                                : 'bg-[#FFC107] text-[#2C3E50]'
+                                ? 'bg-[#8CB31D] text-[#0A0C09]'
+                                : 'bg-[#F59E0B] text-[#0A0C09]'
                             }`}
                           >
                             {c.type === 'benefit' ? 'B' : 'C'}
                           </span>
                         </div>
-                        <span className="text-[10px] font-normal normal-case text-[#D9E3F0]/85">
+                        <span className="text-[10px] font-normal normal-case text-spk-theadsub">
                           {c.unit}
                         </span>
                       </div>
                     </th>
                   ))}
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10 min-w-[220px]">
-                    Rasional
+                  <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder min-w-[220px]">
+                    {t('alternatives.colRationale')}
                   </th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider border-b border-white/10 whitespace-nowrap">
-                    Aksi
+                  <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder whitespace-nowrap">
+                    {t('common.actions')}
                   </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-[#E8E8E8]">
+              <tbody className="divide-y divide-spk-border">
                 {alternatives.map((alt) => {
                   const isWajib = alt.source_type === 'wajib_brief';
                   return (
                     <tr
                       key={alt.id}
-                      className="group hover:bg-[#D9E3F0]/35 transition-colors"
+                      className="group hover:bg-spk-hover transition-colors duration-150"
                     >
-                      <td className="sticky left-0 z-10 bg-white group-hover:bg-[#EEF3F9] px-4 py-2.5 border-r border-[#E8E8E8] transition-colors">
+                      <td className="sticky left-0 z-10 bg-spk-surface group-hover:bg-spk-stickyhover px-4 py-2.5 border-r border-spk-border transition-colors duration-150">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-xs font-bold text-[#2980B9] shrink-0">
+                          <span className="font-mono text-xs font-bold text-spk-accent shrink-0">
                             {alt.code}
                           </span>
-                          <span className="text-xs font-medium text-[#2C3E50] truncate max-w-[175px]" title={alt.name}>
+                          <span
+                            className="text-xs font-medium text-spk-text truncate max-w-[175px]"
+                            title={alt.name}
+                          >
                             {alt.name}
                           </span>
                         </div>
@@ -397,13 +409,13 @@ export default function AlternativesPage() {
 
                       <td className="px-3.5 py-2.5 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${
+                          className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${
                             isWajib
-                              ? 'bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/30'
-                              : 'bg-[#F5F5F5] text-[#333333]/75 border border-[#E8E8E8]'
+                              ? 'bg-spk-elevated text-spk-text border border-spk-borderaccent'
+                              : 'bg-spk-inset text-spk-secondary border border-spk-border'
                           }`}
                         >
-                          {isWajib ? 'Wajib Brief' : 'Tambahan'}
+                          {isWajib ? t('common.wajibBrief') : t('common.tambahan')}
                         </span>
                       </td>
 
@@ -420,7 +432,7 @@ export default function AlternativesPage() {
                         </td>
                       ))}
 
-                      <td className="px-4 py-2.5 text-xs text-[#333333]/75 max-w-[260px]">
+                      <td className="px-4 py-2.5 text-xs text-spk-secondary max-w-[260px]">
                         <span className="line-clamp-2" title={alt.rationale}>
                           {alt.rationale || '—'}
                         </span>
@@ -431,20 +443,20 @@ export default function AlternativesPage() {
                           <button
                             type="button"
                             onClick={() => openEditModal(alt)}
-                            title={`Edit ${alt.code}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-[#F5F5F5] text-[#2C3E50] border border-[#E8E8E8] hover:border-[#4A90E2] hover:bg-[#D9E3F0]/50 transition-colors"
+                            title={`${t('common.edit')} ${alt.code}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-spk-inset text-spk-text border border-spk-border hover:border-[#8CB31D] transition-colors"
                           >
-                            <Edit3 className="w-3 h-3 text-[#2980B9]" />
-                            <span>Edit</span>
+                            <Edit3 className="w-3 h-3 text-spk-accent" />
+                            <span>{t('common.edit')}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(alt)}
-                            title={`Hapus ${alt.code}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-white text-[#DC2626] border border-[#DC2626]/30 hover:bg-[#DC2626]/10 transition-colors"
+                            title={`${t('common.delete')} ${alt.code}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-spk-inset text-spk-danger border border-spk-dangerborder hover:bg-spk-dangerbg transition-colors"
                           >
                             <Trash2 className="w-3 h-3" />
-                            <span>Hapus</span>
+                            <span>{t('common.delete')}</span>
                           </button>
                         </div>
                       </td>
@@ -460,123 +472,132 @@ export default function AlternativesPage() {
       {/* Add / Edit Alternative Modal */}
       {modalMode && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C3E50]/60 backdrop-blur-[2px] p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-[2px] p-4"
           role="dialog"
           aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) setModalMode(null);
+          }}
         >
-          <div className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-xl bg-white border border-[#E8E8E8] shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E8E8E8] flex items-center justify-between shrink-0">
-              <h3 className="text-sm font-semibold text-[#2C3E50]">
-                {modalMode === 'create' ? 'Tambah Alternatif Baru' : `Edit Alternatif ${formState.code}`}
+          <div className="w-[95vw] max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-spk-surface border border-spk-border shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-spk-border flex items-center justify-between shrink-0">
+              <h3 className="text-sm font-bold text-spk-text">
+                {modalMode === 'create'
+                  ? t('alternatives.modalCreateTitle')
+                  : t('alternatives.modalEditTitle', { code: formState.code })}
               </h3>
               <button
                 type="button"
                 onClick={() => !submitting && setModalMode(null)}
-                className="text-[#333333]/60 hover:text-[#2C3E50]"
+                className="p-1 rounded-lg text-spk-secondary hover:text-spk-text hover:bg-spk-elevated"
+                aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleFormSubmit} className="p-5 space-y-4 overflow-y-auto">
+            <form
+              onSubmit={handleFormSubmit}
+              className="p-5 space-y-4 overflow-y-auto thin-scrollbar"
+            >
               {formError && (
-                <div className="rounded-lg bg-[#DC2626]/10 border border-[#DC2626]/40 px-3 py-2 text-xs text-[#B91C1C]">
+                <div className="rounded-xl bg-spk-dangerbg border border-spk-dangerborder px-3 py-2 text-xs text-spk-dangertext">
                   {formError}
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#2C3E50] mb-1">
-                    Kode *
+                  <label className="block text-xs font-semibold text-spk-text mb-1">
+                    {t('alternatives.fieldCode')}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="cth: A16"
+                    placeholder={t('alternatives.fieldCodePh')}
                     value={formState.code}
                     onChange={(e) =>
                       setFormState((p) => ({ ...p, code: e.target.value }))
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333] font-mono"
+                    className="w-full px-3 py-2 spk-input text-xs font-mono"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#2C3E50] mb-1">
-                    Nama Fitur *
+                  <label className="block text-xs font-semibold text-spk-text mb-1">
+                    {t('alternatives.fieldName')}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="cth: Integrasi POS Kasir"
+                    placeholder={t('alternatives.fieldNamePh')}
                     value={formState.name}
                     onChange={(e) =>
                       setFormState((p) => ({ ...p, name: e.target.value }))
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333]"
+                    className="w-full px-3 py-2 spk-input text-xs"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#2C3E50] mb-1">
-                    Sumber Fitur
+                  <label className="block text-xs font-semibold text-spk-text mb-1">
+                    {t('alternatives.fieldSource')}
                   </label>
                   <select
                     value={formState.source_type}
                     onChange={(e) =>
                       setFormState((p) => ({ ...p, source_type: e.target.value }))
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333]"
+                    className="w-full px-3 py-2 spk-input text-xs"
                   >
-                    <option value="wajib_brief">Wajib Brief</option>
-                    <option value="tambahan">Tambahan</option>
+                    <option value="wajib_brief">{t('common.wajibBrief')}</option>
+                    <option value="tambahan">{t('common.tambahan')}</option>
                   </select>
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-[#2C3E50] mb-1">
-                    Rasional / Catatan
+                  <label className="block text-xs font-semibold text-spk-text mb-1">
+                    {t('alternatives.fieldRationale')}
                   </label>
                   <input
                     type="text"
-                    placeholder="Alasan bisnis / estimasi teknis..."
+                    placeholder={t('alternatives.fieldRationalePh')}
                     value={formState.rationale}
                     onChange={(e) =>
                       setFormState((p) => ({ ...p, rationale: e.target.value }))
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333]"
+                    className="w-full px-3 py-2 spk-input text-xs"
                   />
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-[#E8E8E8]">
-                <div className="text-xs font-semibold text-[#2C3E50] mb-2.5">
-                  Skor per Kriteria (Wajib &gt; 0)
+              <div className="pt-3 border-t border-spk-border">
+                <div className="text-xs font-bold text-spk-text mb-2.5">
+                  {t('alternatives.scoresSectionTitle')}
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {criteria.map((c) => (
-                    <div
-                      key={c.id}
-                      className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3"
-                    >
+                    <div key={c.id} className="spk-inset-box p-3">
                       <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="font-mono text-xs font-bold text-[#2980B9]">
+                        <span className="font-mono text-xs font-bold text-spk-accent">
                           {c.code}
                         </span>
                         <span
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase ${
                             c.type === 'benefit'
-                              ? 'bg-[#50E3C2] text-[#2C3E50]'
-                              : 'bg-[#FFC107] text-[#2C3E50]'
+                              ? 'bg-[#8CB31D] text-[#0A0C09]'
+                              : 'bg-[#F59E0B] text-[#0A0C09]'
                           }`}
                         >
-                          {c.type}
+                          {c.type === 'benefit' ? t('common.benefit') : t('common.cost')}
                         </span>
                       </div>
-                      <label className="block text-[11px] text-[#333333]/75 mb-1.5 truncate" title={`${c.name} (${c.unit})`}>
+                      <label
+                        className="block text-[11px] text-spk-secondary mb-1.5 truncate"
+                        title={`${c.name} (${c.unit})`}
+                      >
                         {c.name} ({c.unit})
                       </label>
                       <input
@@ -584,7 +605,7 @@ export default function AlternativesPage() {
                         min="0.0001"
                         step="any"
                         required
-                        aria-label={`Skor ${c.code}`}
+                        aria-label={`Score ${c.code}`}
                         value={formState.scores[c.code] ?? ''}
                         onChange={(e) =>
                           setFormState((p) => ({
@@ -592,30 +613,32 @@ export default function AlternativesPage() {
                             scores: { ...p.scores, [c.code]: e.target.value },
                           }))
                         }
-                        className="w-full px-2.5 py-1.5 rounded bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333] font-mono tabular-nums"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-spk-surface border border-spk-border focus:border-[#8CB31D] focus:outline-none text-xs text-spk-text font-mono tabular-nums"
                       />
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-[#E8E8E8]">
+              <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-spk-border">
                 <button
                   type="button"
                   onClick={() => setModalMode(null)}
                   disabled={submitting}
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#F5F5F5] text-[#333333] border border-[#E8E8E8] hover:border-[#4A90E2]"
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-spk-inset text-spk-text border border-spk-border hover:border-[#8CB31D]"
                 >
-                  Batal
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#4A90E2] text-white hover:bg-[#2980B9] disabled:opacity-60 shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs spk-btn-primary disabled:opacity-60"
                 >
                   {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>
-                    {modalMode === 'create' ? 'Simpan Alternatif' : 'Perbarui Alternatif'}
+                    {modalMode === 'create'
+                      ? t('alternatives.saveCreateBtn')
+                      : t('alternatives.saveEditBtn')}
                   </span>
                 </button>
               </div>
@@ -627,45 +650,52 @@ export default function AlternativesPage() {
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C3E50]/60 backdrop-blur-[2px] p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-[2px] p-4"
           role="dialog"
           aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !deleting) setDeleteTarget(null);
+          }}
         >
-          <div className="w-full max-w-md rounded-xl bg-white border border-[#E8E8E8] shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E8E8E8] flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-[#2C3E50]">
-                Konfirmasi Hapus Alternatif
+          <div className="w-[95vw] max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-spk-surface border border-spk-border shadow-2xl">
+            <div className="px-5 py-4 border-b border-spk-border flex items-center justify-between">
+              <h3 className="text-sm font-bold text-spk-text">
+                {t('alternatives.deleteModalTitle')}
               </h3>
               <button
                 type="button"
                 onClick={() => !deleting && setDeleteTarget(null)}
-                className="text-[#333333]/60 hover:text-[#2C3E50]"
+                className="p-1 rounded-lg text-spk-secondary hover:text-spk-text hover:bg-spk-elevated"
+                aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="px-5 py-4 text-xs text-[#333333]/80 leading-relaxed">
-              Apakah Anda yakin ingin menghapus alternatif{' '}
-              <span className="font-mono font-bold text-[#2980B9]">{deleteTarget.code}</span>{' '}
-              — <span className="text-[#2C3E50] font-semibold">{deleteTarget.name}</span>? Seluruh skor terkait juga akan terhapus.
+            <div className="px-5 py-4 text-xs text-spk-secondary leading-relaxed">
+              {t('alternatives.deleteConfirm1')}{' '}
+              <span className="font-mono font-bold text-spk-accent">
+                {deleteTarget.code}
+              </span>{' '}
+              — <span className="text-spk-text font-semibold">{deleteTarget.name}</span>?{' '}
+              {t('alternatives.deleteConfirm2')}
             </div>
-            <div className="px-5 py-3.5 bg-[#F5F5F5] border-t border-[#E8E8E8] flex items-center justify-end gap-2.5">
+            <div className="px-5 py-3.5 bg-spk-inset border-t border-spk-border flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
                 disabled={deleting}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-[#333333] border border-[#E8E8E8] hover:border-[#4A90E2]"
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-spk-surface text-spk-text border border-spk-border"
               >
-                Batal
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={deleting}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#DC2626] text-white hover:brightness-110 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-spk-danger text-[#0A0C09] hover:brightness-110 disabled:opacity-60"
               >
                 {deleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>Ya, Hapus</span>
+                <span>{t('common.yesDelete')}</span>
               </button>
             </div>
           </div>

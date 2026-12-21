@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Coins,
   Layers,
-  Loader2,
   Sparkles,
   Store,
   TrendingDown,
@@ -28,46 +27,18 @@ import {
 import { extractApiError, getDashboard } from '../api/client';
 import { useAppContext } from '../components/SidebarLayout';
 import ScoreCell from '../components/ScoreCell';
-
-const METHOD_META = [
-  {
-    key: 'AHP-TOPSIS',
-    label: 'AHP-TOPSIS',
-    subtitle: 'Bobot AHP · Jarak Ideal',
-    badgeClass: 'bg-[#4A90E2] text-white font-bold',
-    to: '/ahp-topsis',
-  },
-  {
-    key: 'TOPSIS',
-    label: 'TOPSIS',
-    subtitle: 'Bobot Manual · Jarak Ideal',
-    badgeClass: 'bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/30',
-    to: '/topsis',
-  },
-  {
-    key: 'WP',
-    label: 'Weighted Product (WP)',
-    subtitle: 'Bobot Manual · Perkalian Pangkat',
-    badgeClass: 'bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/30',
-    to: '/wp',
-  },
-  {
-    key: 'SAW',
-    label: 'Simple Additive (SAW)',
-    subtitle: 'Bobot Manual · Penjumlahan Terbobot',
-    badgeClass: 'bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/30',
-    to: '/saw',
-  },
-];
+import PageSkeleton from '../components/PageSkeleton';
+import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 
 function CustomChartTooltip({ active, payload, label }) {
   if (!active || !payload || payload.length === 0) return null;
   const row = payload[0]?.payload;
 
   return (
-    <div className="rounded-lg bg-white border border-[#D9E3F0] px-3.5 py-2.5 shadow-xl text-xs min-w-[220px]">
-      <div className="font-semibold text-[#2C3E50] pb-1.5 mb-1.5 border-b border-[#E8E8E8]">
-        <span className="font-mono text-[#2980B9] mr-1.5">{label}</span>
+    <div className="rounded-xl bg-spk-surface border border-spk-border px-3.5 py-2.5 shadow-xl text-xs min-w-[220px]">
+      <div className="font-semibold text-spk-text pb-1.5 mb-1.5 border-b border-spk-border">
+        <span className="font-mono text-spk-accent mr-1.5">{label}</span>
         <span>{row?.name}</span>
       </div>
       <div className="space-y-1">
@@ -86,17 +57,17 @@ function CustomChartTooltip({ active, payload, label }) {
               key={entry.dataKey}
               className="flex items-center justify-between gap-4 tabular-nums"
             >
-              <span className="flex items-center gap-1.5 text-[#333333]/85">
+              <span className="flex items-center gap-1.5 text-spk-secondary">
                 <span
-                  className="inline-block w-2.5 h-2.5 rounded-sm shrink-0"
+                  className="inline-block w-2.5 h-2.5 rounded-sm shrink-0 border border-black/10"
                   style={{ backgroundColor: entry.color }}
                 />
                 {entry.name}
               </span>
-              <span className="font-mono font-semibold text-[#2C3E50]">
+              <span className="font-mono font-semibold text-spk-text">
                 {Number(entry.value).toFixed(4)}
                 {rank ? (
-                  <span className="ml-1.5 text-[11px] text-[#333333]/65">
+                  <span className="ml-1.5 text-[11px] text-spk-secondary">
                     (#{rank})
                   </span>
                 ) : null}
@@ -111,6 +82,9 @@ function CustomChartTooltip({ active, payload, label }) {
 
 export default function DashboardPage() {
   const { refreshVersion } = useAppContext();
+  const { isDark } = useTheme();
+  const { lang, t } = useLanguage();
+
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -123,15 +97,45 @@ export default function DashboardPage() {
       const res = await getDashboard();
       setData(res);
     } catch (err) {
-      setError(extractApiError(err, 'Gagal memuat ringkasan dashboard.'));
+      setError(extractApiError(err, t('dashboard.loadError')));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard, refreshVersion]);
+
+  const methodMeta = useMemo(
+    () => [
+      {
+        key: 'AHP-TOPSIS',
+        label: 'AHP-TOPSIS',
+        subtitle: t('dashboard.methodSubAhpTopsis'),
+        to: '/ahp-topsis',
+      },
+      {
+        key: 'TOPSIS',
+        label: 'TOPSIS',
+        subtitle: t('dashboard.methodSubTopsis'),
+        to: '/topsis',
+      },
+      {
+        key: 'WP',
+        label: 'Weighted Product (WP)',
+        subtitle: t('dashboard.methodSubWp'),
+        to: '/wp',
+      },
+      {
+        key: 'SAW',
+        label: 'Simple Additive (SAW)',
+        subtitle: t('dashboard.methodSubSaw'),
+        to: '/saw',
+      },
+    ],
+    [t]
+  );
 
   const config = data?.project_config ?? {};
   const health = data?.health ?? {};
@@ -140,7 +144,7 @@ export default function DashboardPage() {
   const top3ByMethod = data?.top3_by_method ?? {};
 
   const activeFeaturesCount =
-    heroMetrics.active_alternatives_count ?? health.alternatives_count ?? 15;
+    heroMetrics.active_alternatives_count ?? health.alternatives_count ?? 0;
   const totalQueueCost = Number(heroMetrics.total_queue_cost ?? 0);
   const totalQueueCostMiliar = Number(
     heroMetrics.total_queue_cost_miliar ?? totalQueueCost / 1000
@@ -152,124 +156,140 @@ export default function DashboardPage() {
     return [...items].sort((a, b) => a.code.localeCompare(b.code));
   }, [data]);
 
+  const chartTheme = useMemo(
+    () => ({
+      grid: isDark ? 'rgba(255,255,255,0.09)' : '#DCE3D3',
+      axis: isDark ? 'rgba(255,255,255,0.72)' : '#4A5247',
+      cursor: isDark ? 'rgba(45,63,14,0.36)' : 'rgba(237,243,225,0.75)',
+      legendText: isDark ? '#FFFFFF' : '#0A0C09',
+      ahpTopsis: '#8CB31D',
+      topsis: isDark ? '#FFFFFF' : '#2D3F0E',
+      wp: isDark ? '#A3E635' : '#5E7D12',
+      saw: isDark ? '#788473' : '#8A9486',
+    }),
+    [isDark]
+  );
+
   if (loading && !data) {
-    return (
-      <div className="flex items-center justify-center py-20 text-[#333333]/75 gap-2.5 text-sm">
-        <Loader2 className="w-5 h-5 animate-spin text-[#4A90E2]" />
-        <span>Memuat ringkasan SPK Warungin...</span>
-      </div>
-    );
+    return <PageSkeleton cards={4} rows={6} />;
   }
 
   if (error && !data) {
     return (
-      <div className="rounded-xl bg-white border border-[#DC2626]/40 shadow-sm p-6 flex items-start gap-3">
-        <AlertTriangle className="w-5 h-5 text-[#DC2626] shrink-0 mt-0.5" />
+      <div className="spk-card border-spk-dangerborder p-6 flex items-start gap-3">
+        <AlertTriangle className="w-5 h-5 text-spk-danger shrink-0 mt-0.5" />
         <div className="space-y-2">
-          <h2 className="text-sm font-semibold text-[#2C3E50]">Gagal Memuat Dashboard</h2>
-          <p className="text-xs text-[#333333]/75">{error}</p>
+          <h2 className="text-sm font-bold text-spk-text">{t('dashboard.errorTitle')}</h2>
+          <p className="text-xs text-spk-secondary">{error}</p>
           <button
             type="button"
             onClick={loadDashboard}
-            className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#4A90E2] text-white hover:bg-[#2980B9] transition-colors"
+            className="px-3.5 py-1.5 text-xs spk-btn-primary"
           >
-            Coba Lagi
+            {t('common.retry')}
           </button>
         </div>
       </div>
     );
   }
 
+  const localeStr = lang === 'en' ? 'en-US' : 'id-ID';
+  const startupSummary =
+    lang === 'en'
+      ? t('dashboard.defaultSummary')
+      : config.startup_summary || t('dashboard.defaultSummary');
+
   return (
     <div className="space-y-6">
       {/* Warungin Profile Hero */}
-      <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-6 space-y-5">
+      <section className="spk-card shadow-sm p-5 sm:p-6 space-y-5">
         <div className="space-y-3 max-w-4xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-[#4A90E2] text-white">
-              Overview · Executive DSS
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-[#8CB31D] text-[#0A0C09]">
+              {t('dashboard.heroBadge1')}
             </span>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-medium bg-[#D9E3F0] text-[#2C3E50] border border-[#4A90E2]/25">
-              SAW vs WP vs TOPSIS vs AHP-TOPSIS
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-semibold spk-badge-phase">
+              {t('dashboard.heroBadge2')}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#2C3E50] tracking-tight">
-            {config.startup_name || 'Warungin'} — Prioritas Pengembangan Fitur
+          <h1 className="text-2xl sm:text-3xl font-bold text-spk-text tracking-tight">
+            {config.startup_name || 'Warungin'} — {t('dashboard.heroTitleSuffix')}
           </h1>
-          <p className="text-sm text-[#333333]/75 leading-relaxed">
-            {config.startup_summary ||
-              'Startup aplikasi pemesanan makanan & manajemen kios UMKM kuliner di Jabodetabek.'}
+          <p className="text-sm text-spk-secondary leading-relaxed">
+            {startupSummary}
           </p>
         </div>
 
         {/* 5 Warungin Profile & Queue KPIs */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3.5">
-            <div className="flex items-center gap-1.5 text-xs text-[#333333]/75">
-              <Users className="w-3.5 h-3.5 text-[#4A90E2]" />
-              <span>MAU Aktif</span>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3.5">
+          <div className="spk-inset-box p-3.5">
+            <div className="flex items-center gap-1.5 text-xs text-spk-secondary">
+              <Users className="w-3.5 h-3.5 text-spk-accent" />
+              <span>{t('dashboard.kpiMau')}</span>
             </div>
-            <div className="mt-1.5 text-lg font-bold text-[#2C3E50] tabular-nums font-mono">
+            <div className="mt-1.5 text-lg font-bold text-spk-text tabular-nums font-mono">
               {heroMetrics.mau_display ?? '±85.000'}
             </div>
-            <div className="text-[11px] text-[#333333]/65">Pengguna aktif bulanan</div>
+            <div className="text-[11px] text-spk-secondary">{t('dashboard.kpiMauSub')}</div>
           </div>
 
-          <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3.5">
-            <div className="flex items-center gap-1.5 text-xs text-[#333333]/75">
-              <Store className="w-3.5 h-3.5 text-[#4A90E2]" />
-              <span>Merchant</span>
+          <div className="spk-inset-box p-3.5">
+            <div className="flex items-center gap-1.5 text-xs text-spk-secondary">
+              <Store className="w-3.5 h-3.5 text-spk-accent" />
+              <span>{t('dashboard.kpiMerchant')}</span>
             </div>
-            <div className="mt-1.5 text-lg font-bold text-[#2C3E50] tabular-nums font-mono">
+            <div className="mt-1.5 text-lg font-bold text-spk-text tabular-nums font-mono">
               {heroMetrics.merchant_display ?? '±1.800'}
             </div>
-            <div className="text-[11px] text-[#333333]/65">Mitra kios UMKM kuliner</div>
+            <div className="text-[11px] text-spk-secondary">{t('dashboard.kpiMerchantSub')}</div>
           </div>
 
-          <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3.5">
-            <div className="flex items-center gap-1.5 text-xs text-[#333333]/75">
-              <Coins className="w-3.5 h-3.5 text-[#F39C12]" />
-              <span>Budget Kuartal</span>
+          <div className="spk-inset-box p-3.5">
+            <div className="flex items-center gap-1.5 text-xs text-spk-secondary">
+              <Coins className="w-3.5 h-3.5 text-spk-accent" />
+              <span>{t('dashboard.kpiBudget')}</span>
             </div>
-            <div className="mt-1.5 text-lg font-bold text-[#2C3E50] tabular-nums font-mono">
+            <div className="mt-1.5 text-lg font-bold text-spk-text tabular-nums font-mono">
               Rp{' '}
               {Number(
                 heroMetrics.budget_limit_quarter ?? config.budget_limit_quarter ?? 500
-              ).toLocaleString('id-ID')}{' '}
-              jt/kuartal
+              ).toLocaleString(localeStr)}{' '}
+              {t('dashboard.kpiBudgetUnit')}
             </div>
-            <div className="text-[11px] text-[#333333]/65">Batas biaya C2/kuartal</div>
+            <div className="text-[11px] text-spk-secondary">{t('dashboard.kpiBudgetSub')}</div>
           </div>
 
-          <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3.5">
-            <div className="flex items-center gap-1.5 text-xs text-[#333333]/75">
-              <Clock className="w-3.5 h-3.5 text-[#4A90E2]" />
-              <span>Kapasitas Tim</span>
+          <div className="spk-inset-box p-3.5">
+            <div className="flex items-center gap-1.5 text-xs text-spk-secondary">
+              <Clock className="w-3.5 h-3.5 text-spk-accent" />
+              <span>{t('dashboard.kpiCapacity')}</span>
             </div>
-            <div className="mt-1.5 text-lg font-bold text-[#2C3E50] tabular-nums font-mono">
+            <div className="mt-1.5 text-lg font-bold text-spk-text tabular-nums font-mono">
               {Number(
                 heroMetrics.capacity_weeks_quarter ?? config.capacity_weeks_quarter ?? 41
-              ).toLocaleString('id-ID')}{' '}
-              mgg-squad
+              ).toLocaleString(localeStr)}{' '}
+              {t('dashboard.kpiCapacityUnit')}
             </div>
-            <div className="text-[11px] text-[#333333]/65">Kapasitas waktu C3/kuartal</div>
+            <div className="text-[11px] text-spk-secondary">{t('dashboard.kpiCapacitySub')}</div>
           </div>
 
-          <div className="rounded-lg bg-[#D9E3F0]/55 border border-[#4A90E2]/35 p-3.5">
-            <div className="flex items-center gap-1.5 text-xs text-[#2C3E50] font-medium">
-              <Layers className="w-3.5 h-3.5 text-[#2980B9]" />
-              <span className="tabular-nums">Total Antrean ({activeFeaturesCount} Fitur)</span>
+          <div className="sm:col-span-2 xl:col-span-1 rounded-xl bg-spk-elevated border border-spk-borderaccent p-3.5">
+            <div className="flex items-center gap-1.5 text-xs text-spk-secondary font-medium">
+              <Layers className="w-3.5 h-3.5 text-spk-accent" />
+              <span className="tabular-nums">
+                {t('dashboard.kpiQueue', { count: activeFeaturesCount })}
+              </span>
             </div>
-            <div className="mt-1.5 text-base font-bold text-[#2980B9] tabular-nums font-mono leading-snug">
-              Rp {totalQueueCost.toLocaleString('id-ID')} Jt (Rp{' '}
-              {totalQueueCostMiliar.toLocaleString('id-ID', {
+            <div className="mt-1.5 text-base font-bold text-spk-accent tabular-nums font-mono leading-snug">
+              Rp {totalQueueCost.toLocaleString(localeStr)} {t('common.millionShort')} (Rp{' '}
+              {totalQueueCostMiliar.toLocaleString(localeStr, {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })}{' '}
-              M)
+              {t('common.billionShort')})
             </div>
-            <div className="mt-0.5 text-xs font-semibold text-[#2C3E50] tabular-nums font-mono">
-              {totalQueueWeeks.toLocaleString('id-ID')} minggu
+            <div className="mt-0.5 text-xs font-semibold text-spk-text tabular-nums font-mono">
+              {totalQueueWeeks.toLocaleString(localeStr)} {t('common.weeks')}
             </div>
           </div>
         </div>
@@ -278,54 +298,49 @@ export default function DashboardPage() {
       {/* Consensus Winner & Last Insight Cards */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Consensus Winner */}
-        <div className="lg:col-span-2 rounded-xl bg-white border border-[#4A90E2]/45 shadow-sm p-5 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-2 spk-card border-spk-borderaccent shadow-sm p-5 flex flex-col justify-between gap-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#FFC107] text-[#2C3E50] text-xs font-bold shadow-xs">
+            <div className="space-y-1.5 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#8CB31D] text-[#0A0C09] text-xs font-extrabold">
                   <Award className="w-3.5 h-3.5 stroke-[2.4]" />
-                  Peringkat #1 Konsensus
+                  {t('dashboard.consensusBadge')}
                 </span>
                 {consensus.unanimous_winner && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#50E3C2]/35 text-[#2C3E50] text-xs font-semibold border border-[#50E3C2]">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#2C3E50]" />
-                    4/4 Metode Sepakat
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg spk-badge-phase text-xs font-semibold">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-spk-accent" />
+                    {t('dashboard.unanimousAgree')}
                   </span>
                 )}
               </div>
-              <h2 className="text-xl font-bold text-[#2C3E50] pt-1">
-                <span className="font-mono text-[#2980B9] mr-2">
+              <h2 className="text-xl font-bold text-spk-text pt-1">
+                <span className="font-mono text-spk-accent mr-2">
                   {consensus.winner_code || 'A05'}
                 </span>
                 {consensus.winner_name || 'Integrasi pembayaran'}
               </h2>
-              <p className="text-xs text-[#333333]/75 leading-relaxed">
-                Memimpin di seluruh 4 metode MADM (SAW, WP, TOPSIS, dan AHP-TOPSIS) berkat
-                kombinasi Kebutuhan Pengguna tertinggi (C1 = 5) dan Potensi Revenue paling
-                dominan (C4 = 150 Juta Rp/bulan).
+              <p className="text-xs text-spk-secondary leading-relaxed">
+                {t('dashboard.winnerDesc')}
               </p>
             </div>
 
             <Link
               to="/comparison"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#4A90E2] text-white hover:bg-[#2980B9] transition-colors shadow-sm shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs spk-btn-primary shrink-0 shadow-xs"
             >
-              <span>Analisis Komparasi</span>
+              <span>{t('dashboard.compareCta')}</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[2.4]" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-[#E8E8E8]">
-            {METHOD_META.map((m) => {
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 border-t border-spk-border">
+            {methodMeta.map((m) => {
               const top1 = top3ByMethod[m.key]?.[0];
               return (
-                <div
-                  key={m.key}
-                  className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] px-3 py-2"
-                >
-                  <div className="text-[11px] text-[#333333]/70 truncate">{m.key}</div>
+                <div key={m.key} className="spk-inset-box px-3 py-2">
+                  <div className="text-[11px] text-spk-secondary truncate">{m.key}</div>
                   <div className="mt-0.5 flex items-baseline justify-between gap-1">
-                    <span className="font-mono text-xs font-bold text-[#2980B9]">
+                    <span className="font-mono text-xs font-bold text-spk-accent">
                       {top1?.code || '—'}
                     </span>
                     <ScoreCell
@@ -340,40 +355,41 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Consensus Last (#15) & System Snapshot */}
-        <div className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-5 flex flex-col justify-between gap-4">
+        {/* Consensus Last & System Snapshot */}
+        <div className="spk-card shadow-sm p-5 flex flex-col justify-between gap-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#FFC107]/25 text-[#2C3E50] text-xs font-semibold border border-[#F39C12]/35">
-                <TrendingDown className="w-3.5 h-3.5 text-[#F39C12]" />
-                Peringkat Terakhir (#{health.alternatives_count ?? 15})
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-spk-elevated text-spk-text text-xs font-semibold border border-spk-border">
+                <TrendingDown className="w-3.5 h-3.5 text-spk-amber" />
+                {t('dashboard.lastRankBadge', {
+                  count: health.alternatives_count ?? 15,
+                })}
               </span>
               {consensus.unanimous_last && (
-                <span className="text-[11px] text-[#F39C12] font-semibold">
-                  Konsensus 4/4
+                <span className="text-[11px] text-spk-amber font-semibold">
+                  {t('dashboard.consensus4of4')}
                 </span>
               )}
             </div>
-            <h3 className="text-lg font-bold text-[#2C3E50]">
-              <span className="font-mono text-[#F39C12] mr-2">
+            <h3 className="text-lg font-bold text-spk-text">
+              <span className="font-mono text-spk-amber mr-2">
                 {consensus.last_code || 'A14'}
               </span>
               {consensus.last_name || 'Mode offline'}
             </h3>
-            <p className="text-xs text-[#333333]/75 leading-relaxed">
-              Selalu menempati posisi paling bawah karena risiko teknis tertinggi (C5 = 5),
-              waktu implementasi panjang (14 minggu), dan potensi revenue rendah (20 Jt/bln).
+            <p className="text-xs text-spk-secondary leading-relaxed">
+              {t('dashboard.lastDesc')}
             </p>
           </div>
 
-          <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2 text-[#333333]/75">
-              <Layers className="w-4 h-4 text-[#4A90E2]" />
-              <span>Matriks Aktif</span>
+          <div className="spk-inset-box p-3 flex items-center justify-between text-xs">
+            <div className="flex items-center gap-2 text-spk-secondary">
+              <Layers className="w-4 h-4 text-spk-accent" />
+              <span>{t('dashboard.activeMatrix')}</span>
             </div>
-            <span className="font-mono font-semibold text-[#2C3E50] tabular-nums">
-              {health.alternatives_count ?? 15} × {health.criteria_count ?? 6} ={' '}
-              {health.scores_count ?? 90} skor
+            <span className="font-mono font-semibold text-spk-text tabular-nums">
+              {health.alternatives_count ?? 0} × {health.criteria_count ?? 0} ={' '}
+              {health.scores_count ?? 0} {t('dashboard.scoresWord')}
             </span>
           </div>
         </div>
@@ -383,51 +399,51 @@ export default function DashboardPage() {
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold text-[#2C3E50]">
-              Top 3 Fitur Prioritas per Metode SPK
+            <h2 className="text-base font-bold text-spk-text">
+              {t('dashboard.top3Title')}
             </h2>
-            <p className="text-xs text-[#333333]/70">
-              Perbandingan peringkat teratas secara dinamis dari basis data MySQL ({health.alternatives_count ?? 15} alternatif).
+            <p className="text-xs text-spk-secondary">
+              {t('dashboard.top3Sub', { count: health.alternatives_count ?? 0 })}
             </p>
           </div>
           <Link
             to="/conclusion"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2980B9] hover:text-[#4A90E2] hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-spk-accent hover:underline"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Buka Roadmap Q1–Q3</span>
+            <span>{t('dashboard.openRoadmap')}</span>
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          {METHOD_META.map((method) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          {methodMeta.map((method) => {
             const list = top3ByMethod[method.key] ?? [];
             return (
               <div
                 key={method.key}
-                className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm flex flex-col justify-between overflow-hidden"
+                className="spk-card shadow-sm flex flex-col justify-between overflow-hidden hover:border-spk-borderaccent"
               >
-                <div className="px-4 py-3 border-b border-[#E8E8E8] bg-[#D9E3F0]/45 flex items-center justify-between gap-2">
+                <div className="px-4 py-3 border-b border-spk-border bg-spk-elevated/65 flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-[#2C3E50] truncate">
+                    <div className="text-sm font-bold text-spk-text truncate">
                       {method.label}
                     </div>
-                    <div className="text-[11px] text-[#333333]/70 truncate">
+                    <div className="text-[11px] text-spk-secondary truncate">
                       {method.subtitle}
                     </div>
                   </div>
                   <Link
                     to={method.to}
-                    className="text-xs font-semibold text-[#2980B9] hover:text-[#4A90E2] hover:underline shrink-0"
+                    className="text-xs font-bold text-spk-accent hover:underline shrink-0"
                   >
-                    Detail →
+                    {t('dashboard.detailsLink')}
                   </Link>
                 </div>
 
                 <div className="p-3.5 space-y-2.5 flex-1">
                   {list.length === 0 ? (
-                    <div className="text-xs text-[#333333]/65 py-4 text-center">
-                      Belum ada hasil.
+                    <div className="text-xs text-spk-secondary py-5 text-center">
+                      {t('dashboard.noResults')}
                     </div>
                   ) : (
                     list.map((item) => {
@@ -435,28 +451,28 @@ export default function DashboardPage() {
                       return (
                         <div
                           key={item.code}
-                          className={`rounded-lg p-2.5 border flex items-center justify-between gap-2.5 ${
+                          className={`rounded-xl p-2.5 border flex items-center justify-between gap-2.5 transition-colors ${
                             isRank1
-                              ? 'bg-[#D9E3F0]/45 border-[#4A90E2]/40'
-                              : 'bg-[#F5F5F5] border-[#E8E8E8]'
+                              ? 'bg-spk-elevated border-spk-borderaccent'
+                              : 'bg-spk-inset border-spk-border'
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <span
-                              className={`inline-flex items-center justify-center w-7 h-7 rounded-md text-xs tabular-nums shrink-0 ${
+                              className={`inline-flex items-center justify-center w-7 h-7 rounded-lg text-xs tabular-nums shrink-0 ${
                                 isRank1
-                                  ? 'bg-[#FFC107] text-[#2C3E50] font-bold'
-                                  : 'bg-[#D9E3F0] text-[#2C3E50] font-semibold'
+                                  ? 'bg-[#8CB31D] text-[#0A0C09] font-extrabold'
+                                  : 'bg-spk-surface text-spk-text font-semibold border border-spk-border'
                               }`}
                             >
                               #{item.rank}
                             </span>
                             <div className="min-w-0">
-                              <div className="text-xs font-mono font-bold text-[#2980B9]">
+                              <div className="text-xs font-mono font-bold text-spk-accent">
                                 {item.code}
                               </div>
                               <div
-                                className="text-xs font-medium text-[#2C3E50] truncate"
+                                className="text-xs font-medium text-spk-text truncate"
                                 title={item.name}
                               >
                                 {item.name}
@@ -483,101 +499,114 @@ export default function DashboardPage() {
       </section>
 
       {/* Recharts Comparative Grouped Bar Chart */}
-      <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E8E8E8] flex flex-wrap items-center justify-between gap-3">
-          <div>
+      <section className="spk-card shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-spk-border flex flex-wrap items-center justify-between gap-3">
+          <div className="max-w-3xl">
             <div className="flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-[#4A90E2]" />
-              <h2 className="text-base font-semibold text-[#2C3E50]">
-                Grafik Komparasi Skor 15 Alternatif (4 Metode MADM)
+              <BarChart3 className="w-4 h-4 text-spk-accent" />
+              <h2 className="text-base font-bold text-spk-text">
+                {t('dashboard.chartTitle')}
               </h2>
             </div>
-            <p className="mt-1 text-xs text-[#333333]/75">
-              Catatan skala: Skor relatif WP (V<sub>i</sub> = S<sub>i</sub>/ΣS) bernilai ~0.04–0.08 karena jumlah seluruh alternatif = 1.0, sedangkan SAW/TOPSIS/AHP-TOPSIS berada pada rentang ~0.22–0.77.
+            <p className="mt-1 text-xs text-spk-secondary">
+              {t('dashboard.chartNote')}
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-xl bg-spk-inset border border-spk-border p-1 shrink-0">
             <button
               type="button"
               onClick={() => setWpOnlyChart(false)}
               className={`px-3 py-1.5 rounded-lg text-xs transition-all ${
                 !wpOnlyChart
-                  ? 'bg-[#4A90E2] text-white font-semibold shadow-sm'
-                  : 'bg-[#F5F5F5] text-[#333333]/80 border border-[#E8E8E8] hover:border-[#4A90E2] hover:text-[#2C3E50]'
+                  ? 'bg-[#8CB31D] text-[#0A0C09] font-extrabold shadow-xs'
+                  : 'text-spk-secondary hover:text-spk-text font-medium'
               }`}
             >
-              Semua 4 Metode
+              {t('dashboard.all4Methods')}
             </button>
             <button
               type="button"
               onClick={() => setWpOnlyChart(true)}
               className={`px-3 py-1.5 rounded-lg text-xs transition-all ${
                 wpOnlyChart
-                  ? 'bg-[#4A90E2] text-white font-semibold shadow-sm'
-                  : 'bg-[#F5F5F5] text-[#333333]/80 border border-[#E8E8E8] hover:border-[#4A90E2] hover:text-[#2C3E50]'
+                  ? 'bg-[#8CB31D] text-[#0A0C09] font-extrabold shadow-xs'
+                  : 'text-spk-secondary hover:text-spk-text font-medium'
               }`}
             >
-              Fokus Skala WP
+              {t('dashboard.wpFocus')}
             </button>
           </div>
         </div>
 
         <div className="p-4 sm:p-5">
-          <div className="w-full h-[360px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={chartData}
-                margin={{ top: 10, right: 16, left: 0, bottom: 8 }}
-              >
-                <CartesianGrid stroke="#E8E8E8" strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="code"
-                  stroke="#E8E8E8"
-                  tick={{ fill: '#333333', fontSize: 12 }}
-                />
-                <YAxis
-                  stroke="#E8E8E8"
-                  tick={{ fill: '#333333', fontSize: 12 }}
-                  domain={wpOnlyChart ? [0, 'auto'] : [0, 0.85]}
-                />
-                <Tooltip content={<CustomChartTooltip />} cursor={{ fill: 'rgba(217,227,240,0.45)' }} />
-                <Legend
-                  wrapperStyle={{ fontSize: '12px', color: '#2C3E50', paddingTop: '8px' }}
-                />
-                {!wpOnlyChart && (
-                  <Bar
-                    dataKey="ahp_topsis_score"
-                    name="AHP-TOPSIS"
-                    fill="#4A90E2"
-                    radius={[3, 3, 0, 0]}
+          {chartData.length === 0 ? (
+            <div className="py-12 text-center text-xs sm:text-sm text-spk-secondary">
+              {t('table.emptyMatrix')}
+            </div>
+          ) : (
+            <div className="w-full h-[340px] sm:h-[370px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={chartData}
+                  margin={{ top: 10, right: 16, left: -8, bottom: 8 }}
+                >
+                  <CartesianGrid stroke={chartTheme.grid} strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="code"
+                    stroke={chartTheme.axis}
+                    tick={{ fill: chartTheme.axis, fontSize: 12 }}
                   />
-                )}
-                {!wpOnlyChart && (
-                  <Bar
-                    dataKey="topsis_score"
-                    name="TOPSIS"
-                    fill="#2C3E50"
-                    radius={[3, 3, 0, 0]}
+                  <YAxis
+                    stroke={chartTheme.axis}
+                    tick={{ fill: chartTheme.axis, fontSize: 12 }}
+                    domain={wpOnlyChart ? [0, 'auto'] : [0, 0.85]}
                   />
-                )}
-                <Bar
-                  dataKey="wp_score"
-                  name="WP"
-                  fill="#50E3C2"
-                  radius={[3, 3, 0, 0]}
-                />
-                {!wpOnlyChart && (
-                  <Bar
-                    dataKey="saw_score"
-                    name="SAW"
-                    fill="#F39C12"
-                    radius={[3, 3, 0, 0]}
+                  <Tooltip
+                    content={<CustomChartTooltip />}
+                    cursor={{ fill: chartTheme.cursor }}
                   />
-                )}
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+                  <Legend
+                    wrapperStyle={{
+                      fontSize: '12px',
+                      color: chartTheme.legendText,
+                      paddingTop: '8px',
+                    }}
+                  />
+                  {!wpOnlyChart && (
+                    <Bar
+                      dataKey="ahp_topsis_score"
+                      name="AHP-TOPSIS"
+                      fill={chartTheme.ahpTopsis}
+                      radius={[4, 4, 0, 0]}
+                    />
+                  )}
+                  {!wpOnlyChart && (
+                    <Bar
+                      dataKey="topsis_score"
+                      name="TOPSIS"
+                      fill={chartTheme.topsis}
+                      radius={[4, 4, 0, 0]}
+                    />
+                  )}
+                  <Bar
+                    dataKey="wp_score"
+                    name="WP"
+                    fill={chartTheme.wp}
+                    radius={[4, 4, 0, 0]}
+                  />
+                  {!wpOnlyChart && (
+                    <Bar
+                      dataKey="saw_score"
+                      name="SAW"
+                      fill={chartTheme.saw}
+                      radius={[4, 4, 0, 0]}
+                    />
+                  )}
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </div>
       </section>
     </div>

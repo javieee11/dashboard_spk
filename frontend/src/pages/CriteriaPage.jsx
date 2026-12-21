@@ -20,6 +20,8 @@ import {
 } from '../api/client';
 import { useAppContext } from '../components/SidebarLayout';
 import ScoreCell from '../components/ScoreCell';
+import PageSkeleton from '../components/PageSkeleton';
+import { useLanguage } from '../context/LanguageContext';
 
 const EMPTY_CREATE_FORM = {
   code: '',
@@ -32,6 +34,7 @@ const EMPTY_CREATE_FORM = {
 
 export default function CriteriaPage() {
   const { refreshVersion, triggerRefresh } = useAppContext();
+  const { t } = useLanguage();
 
   const [criteria, setCriteria] = useState([]);
   const [draftWeights, setDraftWeights] = useState({});
@@ -61,11 +64,11 @@ export default function CriteriaPage() {
       }
       setDraftWeights(initialDraft);
     } catch (err) {
-      setError(extractApiError(err, 'Gagal memuat daftar kriteria.'));
+      setError(extractApiError(err, t('criteria.loadError')));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     loadCriteria();
@@ -121,7 +124,9 @@ export default function CriteriaPage() {
     if (!parsedWeightStats.isExactOne) {
       setBanner({
         type: 'error',
-        text: `Jumlah bobot manual harus tepat 1.000000 (100.00%). Saat ini: ${(parsedWeightStats.sum * 100).toFixed(2)}%.`,
+        text: t('criteria.weightSumError', {
+          pct: (parsedWeightStats.sum * 100).toFixed(2),
+        }),
       });
       return;
     }
@@ -138,12 +143,12 @@ export default function CriteriaPage() {
       await triggerRefresh();
       setBanner({
         type: 'success',
-        text: 'Bobot manual kriteria berhasil disimpan dan diperbarui di seluruh kalkulasi SAW, WP, dan TOPSIS.',
+        text: t('criteria.saveSuccess'),
       });
     } catch (err) {
       setBanner({
         type: 'error',
-        text: extractApiError(err, 'Gagal menyimpan bobot manual.'),
+        text: extractApiError(err, t('criteria.saveError')),
       });
     } finally {
       setSavingWeights(false);
@@ -155,7 +160,7 @@ export default function CriteriaPage() {
     setCreateError(null);
     const mw = Number(createForm.manual_weight || 0);
     if (!Number.isFinite(mw) || mw < 0 || mw > 1) {
-      setCreateError('Bobot manual harus berada pada rentang 0 sampai 1.');
+      setCreateError(t('criteria.rangeError'));
       return;
     }
 
@@ -178,10 +183,10 @@ export default function CriteriaPage() {
       await triggerRefresh();
       setBanner({
         type: 'success',
-        text: `Kriteria ${payload.code} berhasil ditambahkan (skor default = 1 dan pasangan AHP default = 1/1).`,
+        text: t('criteria.createSuccess', { code: payload.code }),
       });
     } catch (err) {
-      setCreateError(extractApiError(err, 'Gagal menambahkan kriteria baru.'));
+      setCreateError(extractApiError(err, t('criteria.createError')));
     } finally {
       setCreating(false);
     }
@@ -199,33 +204,37 @@ export default function CriteriaPage() {
       await triggerRefresh();
       setBanner({
         type: 'success',
-        text: `Kriteria ${removedCode} dihapus. Bobot manual tersisa dan bobot AHP telah dinormalisasi ulang.`,
+        text: t('criteria.deleteSuccess', { code: removedCode }),
       });
     } catch (err) {
       setDeleteTarget(null);
       setBanner({
         type: 'error',
-        text: extractApiError(err, 'Gagal menghapus kriteria.'),
+        text: extractApiError(err, t('criteria.deleteError')),
       });
     } finally {
       setDeleting(false);
     }
   };
 
+  if (loading && criteria.length === 0) {
+    return <PageSkeleton cards={0} rows={6} />;
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-[#D9E3F0] text-[#2C3E50] text-xs font-semibold border border-[#4A90E2]/25 mb-2">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-[#2980B9]" />
-            <span>Phase 1 — Intelligence</span>
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-lg text-xs font-semibold spk-badge-phase mb-2">
+            <SlidersHorizontal className="w-3.5 h-3.5 text-spk-accent" />
+            <span>{t('criteria.phaseBadge')}</span>
           </div>
-          <h1 className="text-2xl font-bold text-[#2C3E50] tracking-tight">
-            Kriteria &amp; Bobot Keputusan
+          <h1 className="text-2xl font-bold text-spk-text tracking-tight">
+            {t('criteria.title')}
           </h1>
-          <p className="mt-1 text-xs text-[#333333]/75">
-            Kelola definisi kriteria Benefit/Cost, satuan, dan bobot preferensi manual.
+          <p className="mt-1 text-xs sm:text-sm text-spk-secondary">
+            {t('criteria.subtitle')}
           </p>
         </div>
 
@@ -236,48 +245,55 @@ export default function CriteriaPage() {
             setCreateError(null);
             setAddModalOpen(true);
           }}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#4A90E2] text-white hover:bg-[#2980B9] transition-colors shadow-sm"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs spk-btn-primary shadow-xs"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>Tambah Kriteria</span>
+          <span>{t('criteria.addBtn')}</span>
         </button>
       </div>
 
       {/* Explicit Weight Role Banner */}
-      <div className="rounded-xl bg-[#D9E3F0]/45 border border-[#4A90E2]/30 p-4 flex items-start gap-3">
-        <Info className="w-4 h-4 text-[#2980B9] shrink-0 mt-0.5" />
-        <div className="text-xs text-[#333333]/85 leading-relaxed">
-          <span className="text-[#2C3E50] font-semibold">Pemisahan Sumber Bobot SPK: </span>
-          Kolom <span className="text-[#2C3E50] font-semibold">Bobot Manual</span> digunakan langsung oleh metode{' '}
-          <span className="text-[#2C3E50] font-semibold">SAW, WP, dan TOPSIS</span> (wajib berjumlah tepat{' '}
-          <span className="font-mono text-[#2980B9] font-semibold">100.00%</span> / <span className="font-mono">1.0</span>).
-          Sementara itu, kolom <span className="text-[#2C3E50] font-semibold">Bobot AHP</span> dihitung otomatis dari matriks perbandingan berpasangan 6×6 pada halaman{' '}
-          <span className="text-[#2C3E50] font-semibold">Pembobotan AHP</span> dan digunakan oleh metode{' '}
-          <span className="text-[#2C3E50] font-semibold">AHP-TOPSIS</span>.
+      <div className="spk-card p-4 flex items-start gap-3">
+        <Info className="w-4 h-4 text-spk-accent shrink-0 mt-0.5" />
+        <div className="text-xs text-spk-secondary leading-relaxed">
+          <span className="text-spk-text font-semibold">{t('criteria.roleTitle')} </span>
+          {t('criteria.rolePart1')}{' '}
+          <span className="text-spk-text font-semibold">{t('criteria.roleManual')}</span>{' '}
+          {t('criteria.rolePart2')}{' '}
+          <span className="text-spk-text font-semibold">{t('criteria.roleMethods1')}</span>{' '}
+          {t('criteria.rolePart3')}{' '}
+          <span className="font-mono font-bold text-spk-accent">100.00%</span> /{' '}
+          <span className="font-mono">1.0</span>
+          {t('criteria.rolePart4')}{' '}
+          <span className="text-spk-text font-semibold">{t('criteria.roleAhp')}</span>{' '}
+          {t('criteria.rolePart5')}{' '}
+          <span className="text-spk-text font-semibold">{t('criteria.roleAhpPage')}</span>{' '}
+          {t('criteria.rolePart6')}{' '}
+          <span className="text-spk-text font-semibold">AHP-TOPSIS</span>.
         </div>
       </div>
 
       {banner && (
         <div
-          className={`rounded-xl px-4 py-3 border text-xs flex items-center justify-between gap-3 ${
+          className={`rounded-2xl px-4 py-3 border text-xs flex items-center justify-between gap-3 ${
             banner.type === 'error'
-              ? 'bg-[#DC2626]/10 border-[#DC2626]/40 text-[#B91C1C]'
-              : 'bg-[#50E3C2]/20 border-[#50E3C2] text-[#2C3E50]'
+              ? 'bg-spk-dangerbg border-spk-dangerborder text-spk-dangertext'
+              : 'bg-spk-elevated border-spk-borderaccent text-spk-text'
           }`}
         >
           <div className="flex items-center gap-2">
             {banner.type === 'error' ? (
-              <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-spk-danger shrink-0" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 text-[#2980B9] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-spk-accent shrink-0" />
             )}
             <span>{banner.text}</span>
           </div>
           <button
             type="button"
             onClick={() => setBanner(null)}
-            className="text-[#333333]/65 hover:text-[#2C3E50]"
-            aria-label="Tutup pesan"
+            className="text-spk-secondary hover:text-spk-text"
+            aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -285,109 +301,113 @@ export default function CriteriaPage() {
       )}
 
       {error && (
-        <div className="rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/40 p-4 text-xs text-[#B91C1C] flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
+        <div className="rounded-2xl bg-spk-dangerbg border border-spk-dangerborder p-4 text-xs text-spk-dangertext flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-spk-danger shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Live Weight Guard & Criteria Table */}
-      <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E8E8E8] flex flex-wrap items-center justify-between gap-3">
+      <section className="spk-card shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-spk-border flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-base font-semibold text-[#2C3E50]">
-              Daftar Kriteria ({criteria.length})
+            <h2 className="text-base font-bold text-spk-text">
+              {t('criteria.listTitle', { count: criteria.length })}
             </h2>
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold tabular-nums ${
-                parsedWeightStats.isExactOne
-                  ? 'bg-[#50E3C2] text-[#2C3E50]'
-                  : 'bg-[#DC2626] text-white'
-              }`}
-            >
-              {parsedWeightStats.isExactOne ? (
-                <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.4]" />
-              ) : (
-                <AlertTriangle className="w-3.5 h-3.5 stroke-[2.4]" />
-              )}
-              <span>
-                Total Bobot Manual: {(parsedWeightStats.sum * 100).toFixed(2)}% (
-                {parsedWeightStats.sum.toFixed(4)})
+            {criteria.length > 0 && (
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold tabular-nums ${
+                  parsedWeightStats.isExactOne
+                    ? 'bg-[#8CB31D] text-[#0A0C09]'
+                    : 'bg-spk-danger text-[#0A0C09]'
+                }`}
+              >
+                {parsedWeightStats.isExactOne ? (
+                  <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.4]" />
+                ) : (
+                  <AlertTriangle className="w-3.5 h-3.5 stroke-[2.4]" />
+                )}
+                <span>
+                  {t('criteria.totalManualBadge', {
+                    pct: (parsedWeightStats.sum * 100).toFixed(2),
+                    raw: parsedWeightStats.sum.toFixed(4),
+                  })}
+                </span>
               </span>
-            </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleEqualizeWeights}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F5F5F5] text-[#2C3E50] border border-[#E8E8E8] hover:border-[#4A90E2] hover:bg-[#D9E3F0]/40 transition-colors"
+              disabled={criteria.length === 0}
+              className="px-3 py-1.5 text-xs spk-btn-secondary disabled:opacity-50"
             >
-              Bobot Merata (1/N)
+              {t('criteria.equalizeBtn')}
             </button>
             {parsedWeightStats.isDirty && (
               <button
                 type="button"
                 onClick={handleResetDraft}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F5F5F5] text-[#333333] border border-[#E8E8E8] hover:border-[#4A90E2] hover:text-[#2C3E50] transition-colors"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-spk-inset text-spk-secondary border border-spk-border hover:text-spk-text transition-colors"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Batal Ubah</span>
+                <span>{t('criteria.discardBtn')}</span>
               </button>
             )}
             <button
               type="button"
               onClick={handleSaveWeights}
               disabled={savingWeights || !parsedWeightStats.isExactOne}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#4A90E2] text-white hover:bg-[#2980B9] disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs spk-btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {savingWeights ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
                 <Save className="w-3.5 h-3.5 stroke-[2.4]" />
               )}
-              <span>Simpan Bobot Manual</span>
+              <span>{t('criteria.saveWeightsBtn')}</span>
             </button>
           </div>
         </div>
 
-        {loading && criteria.length === 0 ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-xs text-[#333333]/70">
-            <Loader2 className="w-4 h-4 animate-spin text-[#4A90E2]" />
-            <span>Memuat kriteria...</span>
+        {criteria.length === 0 ? (
+          <div className="px-5 py-10 text-center text-xs sm:text-sm text-spk-secondary">
+            {t('table.emptyMatrix')}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto thin-scrollbar">
             <table className="w-full border-collapse text-sm">
               <thead>
-                <tr className="bg-[#2C3E50] text-white">
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10">
-                    Kode
+                <tr className="bg-spk-thead text-spk-theadtext">
+                  <th className="sticky left-0 z-20 bg-spk-thead px-4 py-3 text-left text-xs font-bold uppercase tracking-wider border-b border-r border-spk-theadborder">
+                    {t('criteria.colCode')}
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10">
-                    Nama Kriteria
+                  <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder min-w-[190px]">
+                    {t('criteria.colName')}
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10">
-                    Atribut
+                  <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder">
+                    {t('criteria.colType')}
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider border-b border-white/10">
-                    Satuan
+                  <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder">
+                    {t('criteria.colUnit')}
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
-                    Bobot Manual (0–1)
+                  <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder whitespace-nowrap">
+                    {t('criteria.colManualWeight')}
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
-                    Persentase
+                  <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder">
+                    {t('criteria.colPercent')}
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider border-b border-white/10">
-                    Bobot AHP
+                  <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder whitespace-nowrap">
+                    {t('criteria.colAhpWeight')}
                   </th>
-                  <th className="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider border-b border-white/10">
-                    Aksi
+                  <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider border-b border-spk-theadborder">
+                    {t('common.actions')}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E8E8E8]">
+              <tbody className="divide-y divide-spk-border">
                 {criteria.map((c) => {
                   const rawDraft = draftWeights[c.id] ?? String(c.manual_weight);
                   const numericDraft = Number(rawDraft);
@@ -397,25 +417,25 @@ export default function CriteriaPage() {
                   const isBenefit = c.type === 'benefit';
 
                   return (
-                    <tr key={c.id} className="hover:bg-[#D9E3F0]/30 transition-colors">
-                      <td className="px-4 py-3 font-mono text-xs font-bold text-[#2980B9] whitespace-nowrap">
+                    <tr key={c.id} className="group hover:bg-spk-hover transition-colors duration-150">
+                      <td className="sticky left-0 z-10 bg-spk-surface group-hover:bg-spk-stickyhover px-4 py-3 font-mono text-xs font-bold text-spk-accent border-r border-spk-border whitespace-nowrap transition-colors duration-150">
                         {c.code}
                       </td>
-                      <td className="px-4 py-3 text-sm font-medium text-[#2C3E50]">
+                      <td className="px-4 py-3 text-sm font-medium text-spk-text">
                         {c.name}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded text-xs font-bold uppercase ${
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-extrabold uppercase ${
                             isBenefit
-                              ? 'bg-[#50E3C2] text-[#2C3E50]'
-                              : 'bg-[#FFC107] text-[#2C3E50]'
+                              ? 'bg-[#8CB31D] text-[#0A0C09]'
+                              : 'bg-[#F59E0B] text-[#0A0C09]'
                           }`}
                         >
-                          {isBenefit ? 'Benefit' : 'Cost'}
+                          {isBenefit ? t('common.benefit') : t('common.cost')}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#333333]/75 whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs text-spk-secondary whitespace-nowrap">
                         {c.unit}
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -424,13 +444,13 @@ export default function CriteriaPage() {
                           min="0"
                           max="1"
                           step="0.01"
-                          aria-label={`Bobot manual ${c.code}`}
+                          aria-label={`${t('criteria.colManualWeight')} ${c.code}`}
                           value={rawDraft}
                           onChange={(e) => handleWeightChange(c.id, e.target.value)}
-                          className="w-28 px-2.5 py-1.5 rounded-lg bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-right font-mono text-xs text-[#2C3E50] tabular-nums"
+                          className="w-28 px-2.5 py-1.5 spk-input text-right font-mono text-xs tabular-nums"
                         />
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs text-[#333333]/85 tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3 text-right font-mono text-xs text-spk-secondary tabular-nums whitespace-nowrap">
                         {pctText}
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
@@ -440,26 +460,29 @@ export default function CriteriaPage() {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(c)}
-                          title={`Hapus kriteria ${c.code}`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-white text-[#DC2626] border border-[#DC2626]/30 hover:bg-[#DC2626]/10 transition-colors"
+                          title={`${t('common.delete')} ${c.code}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-spk-inset text-spk-danger border border-spk-dangerborder hover:bg-spk-dangerbg transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          <span>Hapus</span>
+                          <span>{t('common.delete')}</span>
                         </button>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
-              <tfoot className="bg-[#F5F5F5] border-t-2 border-[#D9E3F0]">
+              <tfoot className="bg-spk-footer border-t-2 border-spk-borderaccent">
                 <tr>
-                  <td colSpan={4} className="px-4 py-3 text-xs font-semibold text-[#2C3E50]">
-                    Total Agregat Bobot
+                  <td className="sticky left-0 z-10 bg-spk-footer px-4 py-3 text-xs font-bold text-spk-text border-r border-spk-border">
+                    Σ
+                  </td>
+                  <td colSpan={3} className="px-4 py-3 text-xs font-bold text-spk-text">
+                    {t('criteria.totalFooter')}
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-xs font-bold tabular-nums">
                     <span
                       className={
-                        parsedWeightStats.isExactOne ? 'text-[#2980B9]' : 'text-[#DC2626]'
+                        parsedWeightStats.isExactOne ? 'text-spk-accent' : 'text-spk-danger'
                       }
                     >
                       {parsedWeightStats.sum.toFixed(4)}
@@ -468,7 +491,7 @@ export default function CriteriaPage() {
                   <td className="px-4 py-3 text-right font-mono text-xs font-bold tabular-nums">
                     <span
                       className={
-                        parsedWeightStats.isExactOne ? 'text-[#2980B9]' : 'text-[#DC2626]'
+                        parsedWeightStats.isExactOne ? 'text-spk-accent' : 'text-spk-danger'
                       }
                     >
                       {(parsedWeightStats.sum * 100).toFixed(2)}%
@@ -492,20 +515,24 @@ export default function CriteriaPage() {
       {/* Add Criterion Modal */}
       {addModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C3E50]/60 backdrop-blur-[2px] p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-[2px] p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-criterion-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !creating) setAddModalOpen(false);
+          }}
         >
-          <div className="w-full max-w-lg rounded-xl bg-white border border-[#E8E8E8] shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E8E8E8] flex items-center justify-between">
-              <h3 id="add-criterion-title" className="text-sm font-semibold text-[#2C3E50]">
-                Tambah Kriteria Baru
+          <div className="w-[95vw] max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-spk-surface border border-spk-border shadow-2xl">
+            <div className="px-5 py-4 border-b border-spk-border flex items-center justify-between">
+              <h3 id="add-criterion-title" className="text-sm font-bold text-spk-text">
+                {t('criteria.modalAddTitle')}
               </h3>
               <button
                 type="button"
                 onClick={() => !creating && setAddModalOpen(false)}
-                className="text-[#333333]/60 hover:text-[#2C3E50]"
+                className="p-1 rounded-lg text-spk-secondary hover:text-spk-text hover:bg-spk-elevated"
+                aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -513,81 +540,81 @@ export default function CriteriaPage() {
 
             <form onSubmit={handleCreateSubmit} className="p-5 space-y-4">
               {createError && (
-                <div className="rounded-lg bg-[#DC2626]/10 border border-[#DC2626]/40 px-3 py-2 text-xs text-[#B91C1C]">
+                <div className="rounded-xl bg-spk-dangerbg border border-spk-dangerborder px-3 py-2 text-xs text-spk-dangertext">
                   {createError}
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#2C3E50] mb-1">
-                    Kode Kriteria *
+                  <label className="block text-xs font-semibold text-spk-text mb-1">
+                    {t('criteria.fieldCode')}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="cth: C7"
+                    placeholder={t('criteria.fieldCodePh')}
                     value={createForm.code}
                     onChange={(e) =>
                       setCreateForm((p) => ({ ...p, code: e.target.value }))
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333] font-mono"
+                    className="w-full px-3 py-2 spk-input text-xs font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#2C3E50] mb-1">
-                    Atribut *
+                  <label className="block text-xs font-semibold text-spk-text mb-1">
+                    {t('criteria.fieldType')}
                   </label>
                   <select
                     value={createForm.type}
                     onChange={(e) =>
                       setCreateForm((p) => ({ ...p, type: e.target.value }))
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333]"
+                    className="w-full px-3 py-2 spk-input text-xs"
                   >
-                    <option value="benefit">Benefit (Lebih tinggi lebih baik)</option>
-                    <option value="cost">Cost (Lebih rendah lebih baik)</option>
+                    <option value="benefit">{t('criteria.optBenefit')}</option>
+                    <option value="cost">{t('criteria.optCost')}</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#2C3E50] mb-1">
-                  Nama Kriteria *
+                <label className="block text-xs font-semibold text-spk-text mb-1">
+                  {t('criteria.fieldName')}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="cth: Skalabilitas Arsitektur"
+                  placeholder={t('criteria.fieldNamePh')}
                   value={createForm.name}
                   onChange={(e) =>
                     setCreateForm((p) => ({ ...p, name: e.target.value }))
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333]"
+                  className="w-full px-3 py-2 spk-input text-xs"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#2C3E50] mb-1">
-                    Satuan *
+                  <label className="block text-xs font-semibold text-spk-text mb-1">
+                    {t('criteria.fieldUnit')}
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="cth: Skala 1-5"
+                    placeholder={t('criteria.fieldUnitPh')}
                     value={createForm.unit}
                     onChange={(e) =>
                       setCreateForm((p) => ({ ...p, unit: e.target.value }))
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333]"
+                    className="w-full px-3 py-2 spk-input text-xs"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#2C3E50] mb-1">
-                    Bobot Manual (0–1)
+                  <label className="block text-xs font-semibold text-spk-text mb-1">
+                    {t('criteria.fieldWeight')}
                   </label>
                   <input
                     type="number"
@@ -598,48 +625,48 @@ export default function CriteriaPage() {
                     onChange={(e) =>
                       setCreateForm((p) => ({ ...p, manual_weight: e.target.value }))
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333] font-mono tabular-nums"
+                    className="w-full px-3 py-2 spk-input text-xs font-mono tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#2C3E50] mb-1">
-                    Urutan (Opsional)
+                  <label className="block text-xs font-semibold text-spk-text mb-1">
+                    {t('criteria.fieldOrder')}
                   </label>
                   <input
                     type="number"
                     min="0"
                     step="1"
-                    placeholder="Auto"
+                    placeholder={t('criteria.fieldOrderPh')}
                     value={createForm.sort_order}
                     onChange={(e) =>
                       setCreateForm((p) => ({ ...p, sort_order: e.target.value }))
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-white border border-[#E8E8E8] focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-xs text-[#333333] font-mono tabular-nums"
+                    className="w-full px-3 py-2 spk-input text-xs font-mono tabular-nums"
                   />
                 </div>
               </div>
 
-              <p className="text-[11px] text-[#333333]/70">
-                Jika bobot &gt; 0, bobot kriteria lain akan diskalakan otomatis agar total tetap 1.00. Skor alternatif untuk kriteria baru diisi default 1 dan pasangan AHP diisi 1/1.
+              <p className="text-[11px] text-spk-secondary leading-relaxed">
+                {t('criteria.modalHelper')}
               </p>
 
-              <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[#E8E8E8]">
+              <div className="pt-3 flex items-center justify-end gap-2.5 border-t border-spk-border">
                 <button
                   type="button"
                   onClick={() => setAddModalOpen(false)}
                   disabled={creating}
-                  className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#F5F5F5] text-[#333333] border border-[#E8E8E8] hover:border-[#4A90E2]"
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-spk-inset text-spk-text border border-spk-border hover:border-[#8CB31D]"
                 >
-                  Batal
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={creating}
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#4A90E2] text-white hover:bg-[#2980B9] disabled:opacity-60 shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs spk-btn-primary disabled:opacity-60"
                 >
                   {creating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>Simpan Kriteria</span>
+                  <span>{t('criteria.saveCriterionBtn')}</span>
                 </button>
               </div>
             </form>
@@ -650,48 +677,54 @@ export default function CriteriaPage() {
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2C3E50]/60 backdrop-blur-[2px] p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-[2px] p-4"
           role="dialog"
           aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !deleting) setDeleteTarget(null);
+          }}
         >
-          <div className="w-full max-w-md rounded-xl bg-white border border-[#E8E8E8] shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E8E8E8] flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-[#2C3E50]">Konfirmasi Hapus Kriteria</h3>
+          <div className="w-[95vw] max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-spk-surface border border-spk-border shadow-2xl">
+            <div className="px-5 py-4 border-b border-spk-border flex items-center justify-between">
+              <h3 className="text-sm font-bold text-spk-text">
+                {t('criteria.deleteModalTitle')}
+              </h3>
               <button
                 type="button"
                 onClick={() => !deleting && setDeleteTarget(null)}
-                className="text-[#333333]/60 hover:text-[#2C3E50]"
+                className="p-1 rounded-lg text-spk-secondary hover:text-spk-text hover:bg-spk-elevated"
+                aria-label={t('common.close')}
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="px-5 py-4 text-xs text-[#333333]/80 space-y-2 leading-relaxed">
+            <div className="px-5 py-4 text-xs text-spk-secondary space-y-2 leading-relaxed">
               <p>
-                Hapus kriteria{' '}
-                <span className="font-mono font-bold text-[#2980B9]">{deleteTarget.code}</span>{' '}
-                — <span className="text-[#2C3E50] font-semibold">{deleteTarget.name}</span>?
+                {t('criteria.deleteQuestion')}{' '}
+                <span className="font-mono font-bold text-spk-accent">
+                  {deleteTarget.code}
+                </span>{' '}
+                — <span className="text-spk-text font-semibold">{deleteTarget.name}</span>?
               </p>
-              <p className="text-[#F39C12] font-medium">
-                Minimal 3 kriteria harus tetap aktif agar konsistensi AHP (RI &gt; 0) tetap valid.
-              </p>
+              <p className="text-spk-amber font-medium">{t('criteria.deleteWarn')}</p>
             </div>
-            <div className="px-5 py-3.5 bg-[#F5F5F5] border-t border-[#E8E8E8] flex items-center justify-end gap-2.5">
+            <div className="px-5 py-3.5 bg-spk-inset border-t border-spk-border flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
                 disabled={deleting}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-[#333333] border border-[#E8E8E8] hover:border-[#4A90E2]"
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-spk-surface text-spk-text border border-spk-border"
               >
-                Batal
+                {t('common.cancel')}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
                 disabled={deleting}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#DC2626] text-white hover:brightness-110 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-spk-danger text-[#0A0C09] hover:brightness-110 disabled:opacity-60"
               >
                 {deleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                <span>Ya, Hapus</span>
+                <span>{t('common.yesDelete')}</span>
               </button>
             </div>
           </div>

@@ -13,25 +13,27 @@ import { extractApiError, getAhp, updateAhpPairwise } from '../api/client';
 import { useAppContext } from '../components/SidebarLayout';
 import MatrixTable from '../components/MatrixTable';
 import ScoreCell from '../components/ScoreCell';
+import PageSkeleton from '../components/PageSkeleton';
+import { useLanguage } from '../context/LanguageContext';
 
 const SAATY_OPTIONS = [
-  { label: '1/9', numerator: 1, denominator: 9, desc: 'Mutlak kurang penting (1/9)' },
-  { label: '1/8', numerator: 1, denominator: 8, desc: 'Sangat-sangat kurang penting (1/8)' },
-  { label: '1/7', numerator: 1, denominator: 7, desc: 'Sangat lebih kurang penting (1/7)' },
-  { label: '1/6', numerator: 1, denominator: 6, desc: 'Antara sangat & lebih kurang (1/6)' },
-  { label: '1/5', numerator: 1, denominator: 5, desc: 'Lebih kurang penting (1/5)' },
-  { label: '1/4', numerator: 1, denominator: 4, desc: 'Antara sedikit & lebih kurang (1/4)' },
-  { label: '1/3', numerator: 1, denominator: 3, desc: 'Sedikit kurang penting (1/3)' },
-  { label: '1/2', numerator: 1, denominator: 2, desc: 'Mendekati sama (1/2)' },
-  { label: '1', numerator: 1, denominator: 1, desc: 'Sama penting (1)' },
-  { label: '2', numerator: 2, denominator: 1, desc: 'Mendekati sedikit lebih penting (2)' },
-  { label: '3', numerator: 3, denominator: 1, desc: 'Sedikit lebih penting (3)' },
-  { label: '4', numerator: 4, denominator: 1, desc: 'Antara sedikit & lebih penting (4)' },
-  { label: '5', numerator: 5, denominator: 1, desc: 'Lebih penting (5)' },
-  { label: '6', numerator: 6, denominator: 1, desc: 'Antara lebih & sangat penting (6)' },
-  { label: '7', numerator: 7, denominator: 1, desc: 'Sangat lebih penting (7)' },
-  { label: '8', numerator: 8, denominator: 1, desc: 'Sangat-sangat lebih penting (8)' },
-  { label: '9', numerator: 9, denominator: 1, desc: 'Mutlak lebih penting (9)' },
+  { label: '1/9', numerator: 1, denominator: 9, idDesc: 'Mutlak kurang penting (1/9)', enDesc: 'Extremely less important (1/9)' },
+  { label: '1/8', numerator: 1, denominator: 8, idDesc: 'Sangat-sangat kurang penting (1/8)', enDesc: 'Very to extremely less important (1/8)' },
+  { label: '1/7', numerator: 1, denominator: 7, idDesc: 'Sangat lebih kurang penting (1/7)', enDesc: 'Very strongly less important (1/7)' },
+  { label: '1/6', numerator: 1, denominator: 6, idDesc: 'Antara sangat & lebih kurang (1/6)', enDesc: 'Strongly to very strongly less (1/6)' },
+  { label: '1/5', numerator: 1, denominator: 5, idDesc: 'Lebih kurang penting (1/5)', enDesc: 'Strongly less important (1/5)' },
+  { label: '1/4', numerator: 1, denominator: 4, idDesc: 'Antara sedikit & lebih kurang (1/4)', enDesc: 'Moderately to strongly less (1/4)' },
+  { label: '1/3', numerator: 1, denominator: 3, idDesc: 'Sedikit kurang penting (1/3)', enDesc: 'Moderately less important (1/3)' },
+  { label: '1/2', numerator: 1, denominator: 2, idDesc: 'Mendekati sama (1/2)', enDesc: 'Equally to moderately less (1/2)' },
+  { label: '1', numerator: 1, denominator: 1, idDesc: 'Sama penting (1)', enDesc: 'Equally important (1)' },
+  { label: '2', numerator: 2, denominator: 1, idDesc: 'Mendekati sedikit lebih penting (2)', enDesc: 'Equally to moderately more (2)' },
+  { label: '3', numerator: 3, denominator: 1, idDesc: 'Sedikit lebih penting (3)', enDesc: 'Moderately more important (3)' },
+  { label: '4', numerator: 4, denominator: 1, idDesc: 'Antara sedikit & lebih penting (4)', enDesc: 'Moderately to strongly more (4)' },
+  { label: '5', numerator: 5, denominator: 1, idDesc: 'Lebih penting (5)', enDesc: 'Strongly more important (5)' },
+  { label: '6', numerator: 6, denominator: 1, idDesc: 'Antara lebih & sangat penting (6)', enDesc: 'Strongly to very strongly more (6)' },
+  { label: '7', numerator: 7, denominator: 1, idDesc: 'Sangat lebih penting (7)', enDesc: 'Very strongly more important (7)' },
+  { label: '8', numerator: 8, denominator: 1, idDesc: 'Sangat-sangat lebih penting (8)', enDesc: 'Very to extremely more important (8)' },
+  { label: '9', numerator: 9, denominator: 1, idDesc: 'Mutlak lebih penting (9)', enDesc: 'Extremely more important (9)' },
 ];
 
 function pairKey(rowId, colId) {
@@ -40,6 +42,7 @@ function pairKey(rowId, colId) {
 
 export default function AhpPage() {
   const { refreshVersion, triggerRefresh } = useAppContext();
+  const { lang, t } = useLanguage();
 
   const [data, setData] = useState(null);
   const [draftPairs, setDraftPairs] = useState({});
@@ -74,11 +77,11 @@ export default function AhpPage() {
       setData(res);
       syncDraftFromResponse(res);
     } catch (err) {
-      setError(extractApiError(err, 'Gagal memuat data AHP.'));
+      setError(extractApiError(err, t('ahp.loadError')));
     } finally {
       setLoading(false);
     }
-  }, [syncDraftFromResponse]);
+  }, [syncDraftFromResponse, t]);
 
   useEffect(() => {
     loadAhp();
@@ -146,15 +149,15 @@ export default function AhpPage() {
       } else {
         setActionMsg({
           type: 'success',
-          text: `Matriks AHP disimpan. Bobot eigenvector & audit konsistensi diperbarui (CR = ${Number(
-            res.ahp_result?.cr ?? 0
-          ).toFixed(4)}).`,
+          text: t('ahp.saveSuccess', {
+            cr: Number(res.ahp_result?.cr ?? 0).toFixed(4),
+          }),
         });
       }
     } catch (err) {
       setActionMsg({
         type: 'error',
-        text: extractApiError(err, 'Gagal menyimpan matriks berpasangan AHP.'),
+        text: extractApiError(err, t('ahp.saveError')),
       });
     } finally {
       setSaving(false);
@@ -185,45 +188,41 @@ export default function AhpPage() {
   }, [criteria, selectedIteration]);
 
   if (loading && !data) {
-    return (
-      <div className="flex items-center justify-center py-20 text-[#333333]/75 gap-2.5 text-sm">
-        <Loader2 className="w-5 h-5 animate-spin text-[#4A90E2]" />
-        <span>Memuat matriks AHP &amp; iterasi Matrix Squaring...</span>
-      </div>
-    );
+    return <PageSkeleton cards={4} rows={6} />;
   }
 
-  const isConsistent = Boolean(ahpResult?.is_consistent);
+  const isConsistent = Boolean(ahpResult?.is_consistent ?? true);
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-[#D9E3F0] text-[#2C3E50] text-xs font-semibold border border-[#4A90E2]/25 mb-2">
-            <Grid2x2Check className="w-3.5 h-3.5 text-[#2980B9]" />
-            <span>Phase 2 — Design · Analytic Hierarchy Process</span>
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-lg text-xs font-semibold spk-badge-phase mb-2">
+            <Grid2x2Check className="w-3.5 h-3.5 text-spk-accent" />
+            <span>{t('ahp.phaseBadge')}</span>
           </div>
-          <h1 className="text-2xl font-bold text-[#2C3E50] tracking-tight">
-            Pembobotan Kriteria AHP (Matrix Squaring)
+          <h1 className="text-2xl font-bold text-spk-text tracking-tight">
+            {t('ahp.title')}
           </h1>
-          <p className="mt-1 text-xs text-[#333333]/75">
-            Ubah nilai perbandingan berpasangan skala Saaty (1/9–9) pada segitiga atas; segitiga bawah otomatis terhitung resiprokal (1/a<sub>ij</sub>).
+          <p className="mt-1 text-xs sm:text-sm text-spk-secondary">
+            {t('ahp.subtitle')}
           </p>
         </div>
       </div>
 
       {/* Consistency Warning / Status Banner */}
-      {(apiWarning || !isConsistent) && (
-        <div className="rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/40 p-4 flex items-start gap-3">
-          <ShieldAlert className="w-5 h-5 text-[#DC2626] shrink-0 mt-0.5" />
+      {criteria.length > 0 && (apiWarning || !isConsistent) && (
+        <div className="rounded-2xl bg-spk-dangerbg border border-spk-dangerborder p-4 flex items-start gap-3">
+          <ShieldAlert className="w-5 h-5 text-spk-danger shrink-0 mt-0.5" />
           <div className="text-xs space-y-1">
-            <div className="font-bold text-[#B91C1C]">
-              Peringatan Konsistensi AHP (CR &gt; 0.10)
-            </div>
-            <p className="text-[#333333]/85">
-              {apiWarning ||
-                `Consistency Ratio saat ini (${Number(ahpResult.cr ?? 0).toFixed(4)}) melebihi batas 0.10. Harap sesuaikan perbandingan berpasangan agar penilaian konsisten.`}
+            <div className="font-bold text-spk-danger">{t('ahp.warnTitle')}</div>
+            <p className="text-spk-dangertext">
+              {lang === 'id' && apiWarning
+                ? apiWarning
+                : t('ahp.warnFallback', {
+                    cr: Number(ahpResult.cr ?? 0).toFixed(4),
+                  })}
             </p>
           </div>
         </div>
@@ -231,93 +230,93 @@ export default function AhpPage() {
 
       {actionMsg && (
         <div
-          className={`rounded-xl px-4 py-3 border text-xs flex items-center gap-2.5 ${
+          className={`rounded-2xl px-4 py-3 border text-xs flex items-center gap-2.5 ${
             actionMsg.type === 'error' || actionMsg.type === 'warning'
-              ? 'bg-[#DC2626]/10 border-[#DC2626]/40 text-[#B91C1C]'
-              : 'bg-[#50E3C2]/20 border-[#50E3C2] text-[#2C3E50]'
+              ? 'bg-spk-dangerbg border-spk-dangerborder text-spk-dangertext'
+              : 'bg-spk-elevated border-spk-borderaccent text-spk-text'
           }`}
         >
           {actionMsg.type === 'error' || actionMsg.type === 'warning' ? (
-            <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-spk-danger shrink-0" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 text-[#2980B9] shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-spk-accent shrink-0" />
           )}
           <span>{actionMsg.text}</span>
         </div>
       )}
 
       {error && (
-        <div className="rounded-xl bg-[#DC2626]/10 border border-[#DC2626]/40 p-4 text-xs text-[#B91C1C] flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 text-[#DC2626] shrink-0" />
+        <div className="rounded-2xl bg-spk-dangerbg border border-spk-dangerborder p-4 text-xs text-spk-dangertext flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-spk-danger shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {/* Consistency Metrics Card */}
-      <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm p-5">
+      <section className="spk-card shadow-sm p-5">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
             {isConsistent ? (
-              <ShieldCheck className="w-5 h-5 text-[#2980B9]" />
+              <ShieldCheck className="w-5 h-5 text-spk-accent" />
             ) : (
-              <ShieldAlert className="w-5 h-5 text-[#DC2626]" />
+              <ShieldAlert className="w-5 h-5 text-spk-danger" />
             )}
-            <h2 className="text-base font-semibold text-[#2C3E50]">
-              Audit Konsistensi &amp; Konvergensi Eigenvector
+            <h2 className="text-base font-bold text-spk-text">
+              {t('ahp.auditTitle')}
             </h2>
           </div>
 
           <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-extrabold ${
               isConsistent
-                ? 'bg-[#50E3C2] text-[#2C3E50]'
-                : 'bg-[#DC2626] text-white'
+                ? 'bg-[#8CB31D] text-[#0A0C09]'
+                : 'bg-spk-danger text-[#0A0C09]'
             }`}
           >
-            {isConsistent ? 'KONSISTEN (CR ≤ 0.10)' : 'TIDAK KONSISTEN (CR > 0.10)'}
+            {isConsistent ? t('ahp.badgeConsistent') : t('ahp.badgeInconsistent')}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3">
-            <div className="text-[11px] text-[#333333]/70">λ maks (Lambda Max)</div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="spk-inset-box p-3.5">
+            <div className="text-[11px] text-spk-secondary">{t('ahp.lambdaMax')}</div>
             <div className="mt-1 text-base font-bold">
               <ScoreCell value={ahpResult.lambda_max} decimals={4} />
             </div>
           </div>
 
-          <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3">
-            <div className="text-[11px] text-[#333333]/70">Consistency Index (CI)</div>
+          <div className="spk-inset-box p-3.5">
+            <div className="text-[11px] text-spk-secondary">{t('ahp.ci')}</div>
             <div className="mt-1 text-base font-bold">
               <ScoreCell value={ahpResult.ci} decimals={4} />
             </div>
           </div>
 
-          <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3">
-            <div className="text-[11px] text-[#333333]/70">
-              Random Index (RI, n={ahpResult.matrix_order ?? criteria.length})
+          <div className="spk-inset-box p-3.5">
+            <div className="text-[11px] text-spk-secondary">
+              {t('ahp.ri', { n: ahpResult.matrix_order ?? criteria.length })}
             </div>
             <div className="mt-1 text-base font-bold">
               <ScoreCell value={ahpResult.ri} decimals={2} />
             </div>
           </div>
 
-          <div className="rounded-lg bg-[#F5F5F5] border border-[#E8E8E8] p-3">
-            <div className="text-[11px] text-[#333333]/70">Consistency Ratio (CR)</div>
+          <div className="spk-inset-box p-3.5">
+            <div className="text-[11px] text-spk-secondary">{t('ahp.cr')}</div>
             <div className="mt-1 text-base font-bold">
               <ScoreCell
                 value={ahpResult.cr}
                 decimals={4}
                 highlight={isConsistent}
-                className={!isConsistent ? '!text-[#DC2626]' : ''}
+                className={!isConsistent ? '!text-spk-danger font-bold' : ''}
               />
             </div>
           </div>
 
-          <div className="rounded-lg bg-[#D9E3F0]/50 border border-[#4A90E2]/30 p-3">
-            <div className="text-[11px] text-[#2C3E50]/75">Iterasi Konvergen</div>
-            <div className="mt-1 text-base font-bold font-mono text-[#2980B9] tabular-nums">
-              Iterasi #{ahpResult.converged_iter ?? '—'} (A^
+          <div className="sm:col-span-2 lg:col-span-1 rounded-xl bg-spk-elevated border border-spk-borderaccent p-3.5">
+            <div className="text-[11px] text-spk-secondary">{t('ahp.convergedIter')}</div>
+            <div className="mt-1 text-base font-bold font-mono text-spk-accent tabular-nums">
+              {t('ahp.iterLabel', { iter: ahpResult.converged_iter ?? '—' })} (A^
               {ahpResult.converged_iter ? 2 ** ahpResult.converged_iter : '—'})
             </div>
           </div>
@@ -325,14 +324,14 @@ export default function AhpPage() {
       </section>
 
       {/* Interactive Pairwise Matrix */}
-      <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E8E8E8] flex flex-wrap items-center justify-between gap-3">
+      <section className="spk-card shadow-sm overflow-hidden">
+        <div className="px-5 py-4 border-b border-spk-border flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-[#2C3E50]">
-              Matriks Perbandingan Berpasangan ({criteria.length}×{criteria.length})
+            <h2 className="text-base font-bold text-spk-text">
+              {t('ahp.pairwiseTitle', { n: criteria.length })}
             </h2>
-            <p className="mt-0.5 text-xs text-[#333333]/75">
-              Pilih rasio Saaty pada sel segitiga atas. Sel segitiga bawah menampilkan nilai resiprokal secara langsung.
+            <p className="mt-0.5 text-xs text-spk-secondary">
+              {t('ahp.pairwiseSub')}
             </p>
           </div>
 
@@ -341,130 +340,145 @@ export default function AhpPage() {
               <button
                 type="button"
                 onClick={handleDiscardEdits}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#F5F5F5] text-[#333333] border border-[#E8E8E8] hover:border-[#4A90E2] hover:text-[#2C3E50]"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-spk-inset text-spk-secondary border border-spk-border hover:text-spk-text"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Pilihan</span>
+                <span>{t('ahp.resetChoices')}</span>
               </button>
             )}
             <button
               type="button"
               onClick={handleSavePairwise}
-              disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#4A90E2] text-white hover:bg-[#2980B9] disabled:opacity-60 transition-colors shadow-sm"
+              disabled={saving || criteria.length === 0}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 text-xs spk-btn-primary disabled:opacity-60"
             >
               {saving ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
                 <Save className="w-3.5 h-3.5 stroke-[2.4]" />
               )}
-              <span>Simpan &amp; Hitung Ulang AHP</span>
+              <span>{t('ahp.saveRecalc')}</span>
             </button>
           </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-xs">
-            <thead>
-              <tr className="bg-[#2C3E50] text-white">
-                <th className="sticky left-0 z-20 bg-[#2C3E50] px-4 py-3 text-left font-semibold uppercase tracking-wider border-b border-r border-white/10 min-w-[170px]">
-                  Kriteria
-                </th>
-                {criteria.map((c) => (
-                  <th
-                    key={c.id}
-                    className="px-3 py-3 text-center font-semibold uppercase tracking-wider border-b border-white/10 min-w-[105px]"
-                    title={c.name}
-                  >
-                    {c.code}
+        {criteria.length === 0 ? (
+          <div className="px-5 py-10 text-center text-xs sm:text-sm text-spk-secondary">
+            {t('table.emptyMatrix')}
+          </div>
+        ) : (
+          <div className="overflow-x-auto thin-scrollbar">
+            <table className="w-full border-collapse text-xs">
+              <thead>
+                <tr className="bg-spk-thead text-spk-theadtext">
+                  <th className="sticky left-0 z-20 bg-spk-thead px-4 py-3 text-left font-bold uppercase tracking-wider border-b border-r border-spk-theadborder min-w-[175px]">
+                    {t('ahp.colCriterion')}
                   </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E8E8E8]">
-              {criteria.map((rowCrit, rIdx) => (
-                <tr key={rowCrit.id} className="hover:bg-[#D9E3F0]/25 transition-colors">
-                  <td className="sticky left-0 z-10 bg-white px-4 py-2.5 border-r border-[#E8E8E8]">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-[#2980B9]">
-                        {rowCrit.code}
-                      </span>
-                      <span className="text-[#2C3E50] font-medium truncate max-w-[130px]" title={rowCrit.name}>
-                        {rowCrit.name}
-                      </span>
-                    </div>
-                  </td>
+                  {criteria.map((c) => (
+                    <th
+                      key={c.id}
+                      className="px-3 py-3 text-center font-bold uppercase tracking-wider border-b border-spk-theadborder min-w-[105px]"
+                      title={c.name}
+                    >
+                      {c.code}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-spk-border">
+                {criteria.map((rowCrit, rIdx) => (
+                  <tr
+                    key={rowCrit.id}
+                    className="group hover:bg-spk-hover transition-colors duration-150"
+                  >
+                    <td className="sticky left-0 z-10 bg-spk-surface group-hover:bg-spk-stickyhover px-4 py-2.5 border-r border-spk-border transition-colors duration-150">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-spk-accent">
+                          {rowCrit.code}
+                        </span>
+                        <span
+                          className="text-spk-text font-medium truncate max-w-[130px]"
+                          title={rowCrit.name}
+                        >
+                          {rowCrit.name}
+                        </span>
+                      </div>
+                    </td>
 
-                  {criteria.map((colCrit, cIdx) => {
-                    if (rIdx === cIdx) {
+                    {criteria.map((colCrit, cIdx) => {
+                      if (rIdx === cIdx) {
+                        return (
+                          <td
+                            key={colCrit.id}
+                            className="px-3 py-2.5 text-center bg-spk-elevated/60 font-mono text-spk-muted font-semibold tabular-nums"
+                          >
+                            1 (1/1)
+                          </td>
+                        );
+                      }
+
+                      if (rIdx < cIdx) {
+                        const draft =
+                          draftPairs[pairKey(rowCrit.id, colCrit.id)] ??
+                          pairwiseGrid[rIdx]?.[cIdx];
+                        const currentVal = draft
+                          ? `${draft.numerator}/${draft.denominator}`
+                          : '1/1';
+                        return (
+                          <td key={colCrit.id} className="px-2 py-2 text-center">
+                            <select
+                              aria-label={`${rowCrit.code} vs ${colCrit.code}`}
+                              value={currentVal}
+                              onChange={(e) =>
+                                handlePairChange(rowCrit.id, colCrit.id, e.target.value)
+                              }
+                              className="w-full px-2 py-1.5 spk-input font-mono text-xs font-semibold tabular-nums text-center cursor-pointer"
+                            >
+                              {SAATY_OPTIONS.map((opt) => (
+                                <option
+                                  key={`${opt.numerator}/${opt.denominator}`}
+                                  value={`${opt.numerator}/${opt.denominator}`}
+                                  title={lang === 'en' ? opt.enDesc : opt.idDesc}
+                                >
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                        );
+                      }
+
+                      const upperDraft =
+                        draftPairs[pairKey(colCrit.id, rowCrit.id)] ??
+                        pairwiseGrid[cIdx]?.[rIdx];
+                      const recNum = upperDraft?.denominator ?? 1;
+                      const recDen = upperDraft?.numerator ?? 1;
+                      const recVal = recNum / recDen;
+                      const fracText = recDen === 1 ? `${recNum}` : `${recNum}/${recDen}`;
+
                       return (
                         <td
                           key={colCrit.id}
-                          className="px-3 py-2.5 text-center bg-[#D9E3F0]/45 font-mono text-[#2C3E50]/70 font-semibold tabular-nums"
+                          title={t('ahp.reciprocalTooltip', {
+                            col: colCrit.code,
+                            row: rowCrit.code,
+                            val: recVal.toFixed(10),
+                          })}
+                          className="px-3 py-2.5 text-center bg-spk-inset/70 font-mono text-spk-secondary tabular-nums"
                         >
-                          1 (1/1)
+                          <span>{fracText}</span>
+                          <span className="block text-[10px] text-spk-muted">
+                            ({recVal.toFixed(4)})
+                          </span>
                         </td>
                       );
-                    }
-
-                    if (rIdx < cIdx) {
-                      const draft =
-                        draftPairs[pairKey(rowCrit.id, colCrit.id)] ??
-                        pairwiseGrid[rIdx]?.[cIdx];
-                      const currentVal = draft
-                        ? `${draft.numerator}/${draft.denominator}`
-                        : '1/1';
-                      return (
-                        <td key={colCrit.id} className="px-2 py-2 text-center">
-                          <select
-                            aria-label={`Perbandingan ${rowCrit.code} vs ${colCrit.code}`}
-                            value={currentVal}
-                            onChange={(e) =>
-                              handlePairChange(rowCrit.id, colCrit.id, e.target.value)
-                            }
-                            className="w-full px-2 py-1.5 rounded-md bg-white border border-[#4A90E2]/45 focus:border-[#4A90E2] focus:ring-2 focus:ring-[#4A90E2]/20 focus:outline-none text-[#2C3E50] font-mono text-xs font-semibold tabular-nums text-center cursor-pointer"
-                          >
-                            {SAATY_OPTIONS.map((opt) => (
-                              <option
-                                key={`${opt.numerator}/${opt.denominator}`}
-                                value={`${opt.numerator}/${opt.denominator}`}
-                                title={opt.desc}
-                              >
-                                {opt.label}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                      );
-                    }
-
-                    // Lower triangle: live auto-reciprocal of upper cell (cIdx, rIdx)
-                    const upperDraft =
-                      draftPairs[pairKey(colCrit.id, rowCrit.id)] ??
-                      pairwiseGrid[cIdx]?.[rIdx];
-                    const recNum = upperDraft?.denominator ?? 1;
-                    const recDen = upperDraft?.numerator ?? 1;
-                    const recVal = recNum / recDen;
-                    const fracText = recDen === 1 ? `${recNum}` : `${recNum}/${recDen}`;
-
-                    return (
-                      <td
-                        key={colCrit.id}
-                        title={`Resiprokal ${colCrit.code} vs ${rowCrit.code}: ${recVal.toFixed(10)}`}
-                        className="px-3 py-2.5 text-center bg-[#F5F5F5] font-mono text-[#333333]/75 tabular-nums"
-                      >
-                        <span>{fracText}</span>
-                        <span className="block text-[10px] text-[#333333]/55">
-                          ({recVal.toFixed(4)})
-                        </span>
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       {/* Matrix Squaring Inspection Tabs */}
@@ -472,12 +486,10 @@ export default function AhpPage() {
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-[#2C3E50]">
-                Inspeksi Iterasi Matrix Squaring (A² – A³²)
+              <h2 className="text-base font-bold text-spk-text">
+                {t('ahp.squaringTitle')}
               </h2>
-              <p className="text-xs text-[#333333]/75">
-                Eigenvector prioritas dihitung dari kuadrat berulang matriks dengan guard overflow (&gt; 10¹⁵⁰) hingga Δ &lt; 10⁻⁵.
-              </p>
+              <p className="text-xs text-spk-secondary">{t('ahp.squaringSub')}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
@@ -489,10 +501,10 @@ export default function AhpPage() {
                     key={it.label}
                     type="button"
                     onClick={() => setActiveTab(idx)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono transition-all ${
                       active
-                        ? 'bg-[#4A90E2] text-white font-bold shadow-sm'
-                        : 'bg-white text-[#2C3E50] border border-[#E8E8E8] hover:border-[#4A90E2]'
+                        ? 'bg-[#8CB31D] text-[#0A0C09] font-extrabold shadow-xs'
+                        : 'bg-spk-surface text-spk-secondary border border-spk-border hover:border-[#8CB31D] hover:text-spk-text'
                     }`}
                   >
                     <span>{it.label}</span>
@@ -500,11 +512,11 @@ export default function AhpPage() {
                       <span
                         className={`px-1.5 py-0.5 rounded text-[9px] font-sans uppercase font-bold ${
                           active
-                            ? 'bg-[#50E3C2] text-[#2C3E50]'
-                            : 'bg-[#50E3C2]/40 text-[#2C3E50]'
+                            ? 'bg-[#0A0C09] text-[#8CB31D]'
+                            : 'bg-spk-elevated text-spk-accent'
                         }`}
                       >
-                        Konvergen
+                        {t('ahp.convergedBadge')}
                       </span>
                     )}
                   </button>
@@ -515,10 +527,15 @@ export default function AhpPage() {
 
           {selectedIteration && (
             <MatrixTable
-              title={`Matriks ${selectedIteration.label} (Iterasi #${selectedIteration.iter})`}
-              subtitle={`Max Delta Eigenvector (Δ) = ${Number(selectedIteration.delta).toExponential(4)}`}
-              badge={`Power ${selectedIteration.power}`}
-              rowHeaderLabel="Kriteria"
+              title={t('ahp.iterMatrixTitle', {
+                label: selectedIteration.label,
+                iter: selectedIteration.iter,
+              })}
+              subtitle={t('ahp.iterMatrixSub', {
+                delta: Number(selectedIteration.delta).toExponential(4),
+              })}
+              badge={t('ahp.powerBadge', { power: selectedIteration.power })}
+              rowHeaderLabel={t('ahp.colCriterion')}
               columns={squaredMatrixColumns}
               rows={squaredMatrixRows}
               decimals={4}
@@ -530,132 +547,145 @@ export default function AhpPage() {
       {/* Convergence Log & Weight Comparison Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         {/* Convergence Delta Table */}
-        <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E8E8E8]">
-            <h3 className="text-base font-semibold text-[#2C3E50]">
-              Log Konvergensi Eigenvector
+        <section className="spk-card shadow-sm overflow-hidden">
+          <div className="px-5 py-4 border-b border-spk-border">
+            <h3 className="text-base font-bold text-spk-text">
+              {t('ahp.convLogTitle')}
             </h3>
-            <p className="mt-0.5 text-xs text-[#333333]/75">
-              Perubahan maksimum bobot antar iterasi (toleransi Δ &lt; 0.00001).
-            </p>
+            <p className="mt-0.5 text-xs text-spk-secondary">{t('ahp.convLogSub')}</p>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#2C3E50] text-white">
-                  <th className="px-4 py-3 text-left font-semibold uppercase tracking-wider border-b border-white/10">
-                    Iterasi
-                  </th>
-                  <th className="px-4 py-3 text-right font-semibold uppercase tracking-wider border-b border-white/10">
-                    Max Delta (Δ)
-                  </th>
-                  <th className="px-4 py-3 text-center font-semibold uppercase tracking-wider border-b border-white/10">
-                    Status
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E8E8E8]">
-                {iterations.map((it) => {
-                  const converged = it.iter === ahpResult.converged_iter;
-                  const underTol = Number(it.delta) < 1e-5;
-                  return (
-                    <tr
-                      key={it.iter}
-                      className={
-                        converged
-                          ? 'bg-[#D9E3F0]/45'
-                          : 'hover:bg-[#D9E3F0]/25 transition-colors'
-                      }
-                    >
-                      <td className="px-4 py-2.5 font-mono font-semibold text-[#2C3E50]">
-                        #{it.iter} ({it.label})
-                      </td>
-                      <td className="px-4 py-2.5 text-right">
-                        <ScoreCell value={it.delta} decimals={6} highlight={converged} />
-                      </td>
-                      <td className="px-4 py-2.5 text-center">
-                        {converged ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#50E3C2] text-[#2C3E50] font-bold text-[11px]">
-                            Titik Konvergen
-                          </span>
-                        ) : underTol ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#D9E3F0] text-[#2C3E50] font-medium text-[11px]">
-                            Stabil (&lt;1e-5)
-                          </span>
-                        ) : (
-                          <span className="text-[#333333]/65">Proses</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          {iterations.length === 0 ? (
+            <div className="px-5 py-8 text-center text-xs text-spk-secondary">
+              {t('common.noData')}
+            </div>
+          ) : (
+            <div className="overflow-x-auto thin-scrollbar">
+              <table className="w-full border-collapse text-xs">
+                <thead>
+                  <tr className="bg-spk-thead text-spk-theadtext">
+                    <th className="px-4 py-3 text-left font-bold uppercase tracking-wider border-b border-spk-theadborder">
+                      {t('ahp.colIter')}
+                    </th>
+                    <th className="px-4 py-3 text-right font-bold uppercase tracking-wider border-b border-spk-theadborder">
+                      {t('ahp.colMaxDelta')}
+                    </th>
+                    <th className="px-4 py-3 text-center font-bold uppercase tracking-wider border-b border-spk-theadborder">
+                      {t('ahp.colStatus')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-spk-border">
+                  {iterations.map((it) => {
+                    const converged = it.iter === ahpResult.converged_iter;
+                    const underTol = Number(it.delta) < 1e-5;
+                    return (
+                      <tr
+                        key={it.iter}
+                        className={
+                          converged
+                            ? 'bg-spk-hover'
+                            : 'hover:bg-spk-hover transition-colors'
+                        }
+                      >
+                        <td className="px-4 py-2.5 font-mono font-semibold text-spk-text">
+                          #{it.iter} ({it.label})
+                        </td>
+                        <td className="px-4 py-2.5 text-right">
+                          <ScoreCell value={it.delta} decimals={6} highlight={converged} />
+                        </td>
+                        <td className="px-4 py-2.5 text-center">
+                          {converged ? (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#8CB31D] text-[#0A0C09] font-extrabold text-[11px]">
+                              {t('ahp.statusConverged')}
+                            </span>
+                          ) : underTol ? (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md spk-badge-phase font-semibold text-[11px]">
+                              {t('ahp.statusStable')}
+                            </span>
+                          ) : (
+                            <span className="text-spk-secondary">
+                              {t('ahp.statusProcess')}
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
 
         {/* Manual vs AHP Weight Comparison Table */}
-        <section className="rounded-xl bg-white border border-[#E8E8E8] shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E8E8E8]">
-            <h3 className="text-base font-semibold text-[#2C3E50]">
-              Perbandingan Bobot Manual vs Bobot AHP
+        <section className="spk-card shadow-sm overflow-hidden">
+          <div className="px-5 py-4 border-b border-spk-border">
+            <h3 className="text-base font-bold text-spk-text">
+              {t('ahp.weightCompTitle')}
             </h3>
-            <p className="mt-0.5 text-xs text-[#333333]/75">
-              Selisih antara bobot subjektif manual (SAW/WP/TOPSIS) dan eigenvector AHP (AHP-TOPSIS).
-            </p>
+            <p className="mt-0.5 text-xs text-spk-secondary">{t('ahp.weightCompSub')}</p>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-xs">
-              <thead>
-                <tr className="bg-[#2C3E50] text-white">
-                  <th className="px-4 py-3 text-left font-semibold uppercase tracking-wider border-b border-white/10">
-                    Kriteria
-                  </th>
-                  <th className="px-4 py-3 text-right font-semibold uppercase tracking-wider border-b border-white/10">
-                    Manual
-                  </th>
-                  <th className="px-4 py-3 text-right font-semibold uppercase tracking-wider border-b border-white/10">
-                    AHP
-                  </th>
-                  <th className="px-4 py-3 text-right font-semibold uppercase tracking-wider border-b border-white/10">
-                    Selisih (Δ)
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E8E8E8]">
-                {weightComparison.map((row) => (
-                  <tr key={row.criterion_id} className="hover:bg-[#D9E3F0]/25 transition-colors">
-                    <td className="px-4 py-2.5">
-                      <span className="font-mono font-bold text-[#2980B9] mr-2">
-                        {row.code}
-                      </span>
-                      <span className="text-[#2C3E50] font-medium">{row.name}</span>
-                    </td>
-                    <td className="px-4 py-2.5 text-right">
-                      <ScoreCell value={row.manual_weight} decimals={4} />
-                    </td>
-                    <td className="px-4 py-2.5 text-right">
-                      <ScoreCell value={row.ahp_weight} decimals={4} highlight />
-                    </td>
-                    <td className="px-4 py-2.5 text-right">
-                      <ScoreCell
-                        value={row.diff}
-                        decimals={4}
-                        prefix={row.diff > 0 ? '+' : ''}
-                        className={
-                          row.diff > 0
-                            ? '!text-[#2980B9] font-semibold'
-                            : row.diff < 0
-                            ? '!text-[#F39C12] font-semibold'
-                            : ''
-                        }
-                      />
-                    </td>
+          {weightComparison.length === 0 ? (
+            <div className="px-5 py-8 text-center text-xs text-spk-secondary">
+              {t('common.noData')}
+            </div>
+          ) : (
+            <div className="overflow-x-auto thin-scrollbar">
+              <table className="w-full border-collapse text-xs">
+                <thead>
+                  <tr className="bg-spk-thead text-spk-theadtext">
+                    <th className="px-4 py-3 text-left font-bold uppercase tracking-wider border-b border-spk-theadborder">
+                      {t('ahp.colCriterion')}
+                    </th>
+                    <th className="px-4 py-3 text-right font-bold uppercase tracking-wider border-b border-spk-theadborder">
+                      {t('ahp.colManual')}
+                    </th>
+                    <th className="px-4 py-3 text-right font-bold uppercase tracking-wider border-b border-spk-theadborder">
+                      {t('ahp.colAhp')}
+                    </th>
+                    <th className="px-4 py-3 text-right font-bold uppercase tracking-wider border-b border-spk-theadborder">
+                      {t('ahp.colDiff')}
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-spk-border">
+                  {weightComparison.map((row) => (
+                    <tr
+                      key={row.criterion_id}
+                      className="hover:bg-spk-hover transition-colors"
+                    >
+                      <td className="px-4 py-2.5">
+                        <span className="font-mono font-bold text-spk-accent mr-2">
+                          {row.code}
+                        </span>
+                        <span className="text-spk-text font-medium">{row.name}</span>
+                      </td>
+                      <td className="px-4 py-2.5 text-right">
+                        <ScoreCell value={row.manual_weight} decimals={4} />
+                      </td>
+                      <td className="px-4 py-2.5 text-right">
+                        <ScoreCell value={row.ahp_weight} decimals={4} highlight />
+                      </td>
+                      <td className="px-4 py-2.5 text-right">
+                        <ScoreCell
+                          value={row.diff}
+                          decimals={4}
+                          prefix={row.diff > 0 ? '+' : ''}
+                          className={
+                            row.diff > 0
+                              ? '!text-spk-accent font-bold'
+                              : row.diff < 0
+                              ? '!text-spk-amber font-bold'
+                              : ''
+                          }
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </div>
     </div>

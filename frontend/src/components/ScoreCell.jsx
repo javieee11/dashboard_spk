@@ -3,6 +3,7 @@ import React from 'react';
 /**
  * ScoreCell displays a numeric score with fixed decimal formatting (default 4 decimals),
  * tabular-nums alignment, and a hover tooltip showing 10-decimal IEEE-754 precision.
+ * Automatically adapts contrast across Dark (#8CB31D / #FFFFFF) & Light (#2D3F0E / #0A0C09) modes.
  */
 export default function ScoreCell({
   value,
@@ -16,14 +17,16 @@ export default function ScoreCell({
 }) {
   if (value === null || value === undefined || value === '') {
     return (
-      <span className={`tabular-nums text-[#333333]/40 ${className}`}>—</span>
+      <span className={`tabular-nums text-spk-muted ${className}`}>—</span>
     );
   }
 
   const num = Number(value);
   if (!Number.isFinite(num)) {
     return (
-      <span className={`tabular-nums text-[#DC2626] ${className}`}>NaN</span>
+      <span className={`tabular-nums text-spk-danger font-semibold ${className}`}>
+        NaN
+      </span>
     );
   }
 
@@ -39,7 +42,7 @@ export default function ScoreCell({
     <span
       title={exactTooltip}
       className={`inline-block tabular-nums font-mono ${
-        highlight ? 'text-[#2980B9] font-semibold' : 'text-[#333333]'
+        highlight ? 'text-spk-accent font-bold' : 'text-spk-text'
       } ${className}`}
     >
       {prefix}
